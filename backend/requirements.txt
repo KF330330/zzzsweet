@@ -1,0 +1,37 @@
+# FastAPI
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# Database
+sqlalchemy==2.0.25
+asyncpg==0.29.0
+alembic==1.13.1
+
+# Redis
+redis==5.0.1
+
+# Auth
+python-jose[cryptography]==3.3.0
+PyJWT==2.8.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1  # 兼容 passlib 1.7.4
+pydantic[email]==2.5.3
+pydantic-settings==2.1.0
+
+# Email (Resend)
+resend==0.7.0
+
+# Utils
+python-dotenv==1.0.0
+httpx==0.26.0
+
+# Scheduler
+apscheduler==3.10.4
+
+# Analytics (官网自建统计的 IP 地理解析，离线数据文件内置)
+geoip2fast==1.2.2
+
+# Dev & Test
+pytest==7.4.4
+pytest-asyncio==0.23.3

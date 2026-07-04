@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 日记拍照临时文件存于 cacheDir，授权给系统相机写入 -->
+    <cache-path name="diary_images" path="." />
+    <!-- 应用内自更新下载的 APK，授权给系统安装器读取 -->
+    <cache-path name="apk_update" path="apk/" />
+</paths>

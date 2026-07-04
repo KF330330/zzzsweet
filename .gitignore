@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+venv/
+__pycache__/
+*.pyc
+
+# Build outputs
+dist/
+dist-electron/
+*.app
+*.dmg
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+
+# Credentials & Certificates
+backend/credentials/
+*.certSigningRequest
+*.cer
+*.p12
+.worktrees/
+
+# Packages
+*.apk
+*.exe
+
+# Private materials (never commit)
+human/
+SERVER_INFO*

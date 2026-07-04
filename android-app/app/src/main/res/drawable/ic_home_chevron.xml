@@ -1,0 +1,13 @@
+<!-- 右箭头（菜单行）。移植自 mockup -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="9dp"
+    android:height="16dp"
+    android:viewportWidth="9"
+    android:viewportHeight="16">
+    <path
+        android:pathData="M1,1l7,7 -7,7"
+        android:strokeColor="#80FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

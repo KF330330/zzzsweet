@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- 方案 3 — 首次引导弹窗（Modal 强推派） / 引导强度 ★★★★ 侵入性 高 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>方案3 · 引导 Modal — 强制限制退出推荐引导</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  @keyframes shield-glow {
+    0%, 100% { box-shadow: 0 10px 30px -10px rgba(59,130,246,0.55); }
+    50% { box-shadow: 0 10px 36px -8px rgba(99,102,241,0.7); }
+  }
+  .shield-glow { animation: shield-glow 2.4s ease-in-out infinite; }
+  @keyframes pop-in {
+    0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .pop-in { animation: pop-in 0.32s ease-out both; }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+<!-- 背景：模拟设置页（被遮罩盖住） -->
+<div class="max-w-xl mx-auto px-4 py-10">
+  <p class="text-xs text-slate-400 mb-3">方案 3 / 5 · 引导 Modal · 引导强度 ★★★★ · 侵入性 高（仅首次出现）</p>
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5 opacity-50">
+    <h2 class="text-base font-semibold text-slate-800">通用设置</h2>
+    <div class="flex items-center justify-between">
+      <div>
+        <label class="text-sm text-gray-700">启用锁定</label>
+        <p class="text-xs text-gray-400 mt-0.5">在指定时间自动锁屏</p>
+      </div>
+      <div class="h-6 w-11 rounded-full bg-blue-500 flex items-center"><span class="h-4 w-4 rounded-full bg-white translate-x-6"></span></div>
+    </div>
+    <div class="flex items-center justify-between">
+      <div>
+        <label class="text-sm text-gray-700">开机自启动</label>
+        <p class="text-xs text-gray-400 mt-0.5">系统启动时自动运行 ZzzSweet</p>
+      </div>
+      <div class="h-6 w-11 rounded-full bg-blue-500 flex items-center"><span class="h-4 w-4 rounded-full bg-white translate-x-6"></span></div>
+    </div>
+    <div class="flex items-center justify-between">
+      <div>
+        <label class="text-sm text-gray-700">强制限制退出</label>
+        <p class="text-xs text-gray-400 mt-0.5">开启后，必须输入信任邮箱发来的密码才能关闭软件</p>
+      </div>
+      <div class="h-6 w-11 rounded-full bg-gray-200 flex items-center"><span class="h-4 w-4 rounded-full bg-white translate-x-1"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ▼▼▼ 方案 3 重点：全屏 Modal ▼▼▼ -->
+<div id="modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl pop-in">
+    <!-- 顶部图标 -->
+    <div class="flex justify-center mb-4">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-3xl shield-glow">
+        🛡️
+      </div>
+    </div>
+
+    <h2 class="text-xl font-bold text-center text-slate-900">开启你的自律守护</h2>
+    <p class="text-sm text-slate-500 text-center mt-1.5">让 ZzzSweet 真正生效的关键开关</p>
+
+    <!-- 3 条价值点 -->
+    <div class="space-y-2.5 mt-5">
+      <div class="flex gap-3 p-3 bg-gradient-to-r from-blue-50 to-transparent rounded-lg">
+        <div class="text-2xl shrink-0">🔒</div>
+        <div>
+          <h4 class="text-sm font-semibold text-slate-900">不可绕过的退出限制</h4>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">需要信任邮箱发来的 6 位密码才能关闭软件，Cmd+Q / 任务管理器都失效</p>
+        </div>
+      </div>
+      <div class="flex gap-3 p-3 bg-gradient-to-r from-indigo-50 to-transparent rounded-lg">
+        <div class="text-2xl shrink-0">💪</div>
+        <div>
+          <h4 class="text-sm font-semibold text-slate-900">关键时刻的自律保险</h4>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">凌晨 1 点意志薄弱时，软件不会因为你"想退出"就退出</p>
+        </div>
+      </div>
+      <div class="flex gap-3 p-3 bg-gradient-to-r from-purple-50 to-transparent rounded-lg">
+        <div class="text-2xl shrink-0">📧</div>
+        <div>
+          <h4 class="text-sm font-semibold text-slate-900">信任人替你守住承诺</h4>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">家人 / 伴侣帮你抵御冲动，自律不再靠"硬扛"</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 按钮 -->
+    <div class="mt-6 space-y-2">
+      <button id="ok" class="w-full py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-sm font-semibold rounded-xl hover:opacity-90 shadow-lg shadow-blue-500/30 transition">
+        立即开启（强烈推荐）
+      </button>
+      <button id="skip" class="w-full py-2.5 text-xs text-slate-400 hover:text-slate-600 transition">
+        暂不开启
+      </button>
+    </div>
+
+    <p class="text-[10px] text-slate-400 text-center mt-3">可在「设置 → 通用」随时调整</p>
+  </div>
+</div>
+<!-- ▲▲▲ 方案 3 重点 ▲▲▲ -->
+
+<div class="max-w-xl mx-auto px-4 mt-4 text-xs text-slate-400 space-y-1">
+  <p><b>设计要点</b>：用户首次进设置页（且 forcePreventQuit 为 false 时）弹一次。</p>
+  <p><b>优点</b>：推动力最强，理由讲得最充分，转化率高。</p>
+  <p><b>缺点</b>：打断流程；触发频次必须严格限制（首次 + 关闭后 N 天再问），否则扰民。</p>
+</div>
+
+<script>
+  document.getElementById('ok').addEventListener('click', () => document.getElementById('modal').remove());
+  document.getElementById('skip').addEventListener('click', () => document.getElementById('modal').remove());
+</script>
+</body>
+</html>

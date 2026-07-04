@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">睡香香</string>
+    <string name="accessibility_service_label">睡香香锁屏守护</string>
+    <string name="accessibility_service_description">用于在锁屏时段内保持锁屏界面，防止绕过。仅识别前台应用与窗口变化，不读取、不收集任何屏幕内容或输入内容。</string>
+
+    <!-- 卸载防护（设备管理器） -->
+    <string name="device_admin_label">睡香香卸载防护</string>
+    <string name="device_admin_description">开启后，卸载「睡香香」需先停用本设备管理器，并通过信任人邮箱验证码，防止一时冲动卸载导致定时锁屏失效。</string>
+    <string name="device_admin_disable_warning">停用后将可卸载「睡香香」，定时锁屏会随之失效。</string>
+    <string name="device_admin_add_explanation">开启卸载防护：系统将阻止直接卸载「睡香香」，卸载需先通过信任人邮箱验证码。</string>
+</resources>

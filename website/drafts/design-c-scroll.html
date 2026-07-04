@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZzzSweet（睡了么）— 定时锁屏，守护睡眠</title>
+<meta name="description" content="ZzzSweet 是一款定时锁屏应用，帮助你养成健康的睡眠习惯。到点自动锁屏，密码发送给信任人，温柔守护每一晚。">
+<style>
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --slate-900: #0f172a;
+  --indigo-950: #1e1b4b;
+  --indigo-900: #312e81;
+  --purple-900: #581c87;
+  --yellow-300: #fde047;
+  --amber-300: #fcd34d;
+  --indigo-200-80: rgba(199, 210, 254, 0.8);
+  --indigo-300: #a5b4fc;
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-bg-2: rgba(255, 255, 255, 0.2);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border-2: rgba(255, 255, 255, 0.2);
+  --confirm-green: rgba(22, 163, 74, 0.8);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 30%, #312e81 60%, #1e1b4b 80%, #0f172a 100%);
+  color: #fff;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Stars container */
+#stars-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle var(--duration) ease-in-out infinite;
+  animation-delay: var(--delay);
+  opacity: 0.2;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Header */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.3s, backdrop-filter 0.3s;
+}
+
+.header.scrolled {
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.header-logo {
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.header-logo span {
+  color: var(--yellow-300);
+  font-weight: 400;
+}
+
+.header-nav {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.header-nav a {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 300;
+  transition: color 0.3s;
+}
+
+.header-nav a:hover {
+  color: #fff;
+}
+
+.header-nav .nav-download {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 6px 18px;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.header-nav .nav-download:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Sections */
+.section {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 40px;
+}
+
+/* Story element animation */
+.story-element {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.story-element.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Scroll Arrow */
+.scroll-arrow {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: pulse 2s ease-in-out infinite;
+  cursor: pointer;
+}
+
+.scroll-arrow span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.3);
+  font-weight: 300;
+  letter-spacing: 2px;
+}
+
+.scroll-arrow svg {
+  width: 24px;
+  height: 24px;
+  stroke: rgba(255, 255, 255, 0.3);
+  animation: bounce 2s ease-in-out infinite;
+}
+
+/* Section 1: Hero */
+.hero {
+  flex-direction: column;
+  text-align: center;
+  position: relative;
+}
+
+.hero-glow {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hero h1 {
+  font-size: 4rem;
+  font-weight: 100;
+  letter-spacing: 4px;
+  line-height: 1.3;
+  margin-bottom: 24px;
+}
+
+.hero .subtitle {
+  font-size: 1.25rem;
+  font-weight: 300;
+  color: var(--indigo-200-80);
+  letter-spacing: 3px;
+}
+
+/* Story Sections (2-5) */
+.story-section {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 80px;
+}
+
+.story-section.reverse {
+  flex-direction: row-reverse;
+}
+
+.story-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.story-text h2 {
+  font-size: 2rem;
+  font-weight: 300;
+  margin-bottom: 16px;
+  letter-spacing: 1px;
+}
+
+.story-text p {
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: var(--indigo-200-80);
+  line-height: 1.8;
+}
+
+.story-text .highlight {
+  color: var(--yellow-300);
+  font-weight: 400;
+}
+
+.story-mockup {
+  flex-shrink: 0;
+}
+
+/* Mockup: Reminder Popup */
+.mockup-reminder {
+  width: 320px;
+  background: linear-gradient(135deg, var(--indigo-900), var(--purple-900));
+  border-radius: 24px;
+  padding: 32px 24px;
+  text-align: center;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.mockup-reminder::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.mockup-reminder .moon {
+  font-size: 3.5rem;
+  display: block;
+  margin-bottom: 16px;
+  animation: bounce 3s ease-in-out infinite;
+}
+
+.mockup-reminder h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.mockup-reminder .countdown {
+  font-size: 1.1rem;
+  color: var(--indigo-200-80);
+  margin-bottom: 4px;
+}
+
+.mockup-reminder .countdown strong {
+  color: var(--yellow-300);
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 4px;
+}
+
+.mockup-reminder .hint {
+  font-size: 0.85rem;
+  color: var(--indigo-300);
+  margin-top: 12px;
+  margin-bottom: 24px;
+}
+
+.btn-glass-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--glass-border-2);
+  color: #fff;
+  padding: 10px 36px;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-weight: 400;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: background 0.3s;
+  letter-spacing: 1px;
+}
+
+.btn-glass-pill:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Mockup: Lock Screen */
+.mockup-lockscreen {
+  width: 360px;
+  background: linear-gradient(180deg, var(--slate-900), var(--indigo-950), var(--indigo-900));
+  border-radius: 24px;
+  padding: 40px 24px 32px;
+  text-align: center;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.lockscreen-stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lockscreen-stars .ls-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle var(--duration) ease-in-out infinite;
+  animation-delay: var(--delay);
+  opacity: 0.3;
+}
+
+.lockscreen-time {
+  font-size: 60px;
+  font-weight: 100;
+  letter-spacing: 4px;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.lockscreen-message {
+  font-style: italic;
+  color: var(--indigo-200-80);
+  font-size: 0.95rem;
+  font-weight: 300;
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 1;
+}
+
+.password-dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  position: relative;
+  z-index: 1;
+}
+
+.password-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  transition: background 0.2s;
+}
+
+.password-dot.filled {
+  background: #fff;
+  border-color: #fff;
+}
+
+.numpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 240px;
+  margin: 0 auto 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.numpad-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background 0.2s;
+  cursor: pointer;
+}
+
+.numpad-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.numpad-btn.empty {
+  background: transparent;
+  border: none;
+  cursor: default;
+}
+
+.numpad-btn.backspace {
+  font-size: 1rem;
+}
+
+.lockscreen-footer {
+  font-size: 0.8rem;
+  color: rgba(165, 180, 252, 0.4);
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+}
+
+/* Mockup: Delay Selector */
+.mockup-delay {
+  width: 340px;
+  background: linear-gradient(180deg, var(--slate-900), var(--indigo-950), var(--indigo-900));
+  border-radius: 24px;
+  padding: 40px 24px 32px;
+  text-align: center;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
+.mockup-delay h3 {
+  font-size: 1.8rem;
+  font-weight: 300;
+  margin-bottom: 8px;
+}
+
+.mockup-delay .delay-subtitle {
+  color: rgba(156, 163, 175, 0.9);
+  font-size: 1.05rem;
+  margin-bottom: 28px;
+  font-weight: 300;
+}
+
+.delay-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.delay-option {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 14px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.delay-option:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.02);
+}
+
+.delay-skip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border-2);
+  border-radius: 14px;
+  padding: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.95rem;
+  font-weight: 300;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 6px;
+}
+
+.delay-skip:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Mockup: Email Failed */
+.mockup-email-fail {
+  width: 300px;
+  background: linear-gradient(135deg, var(--indigo-900), var(--purple-900));
+  border-radius: 24px;
+  padding: 36px 24px 28px;
+  text-align: center;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.email-fail-decor-1 {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(168, 85, 247, 0.06);
+  top: -60px;
+  right: -60px;
+  pointer-events: none;
+}
+
+.email-fail-decor-2 {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(168, 85, 247, 0.05);
+  bottom: -40px;
+  left: -40px;
+  pointer-events: none;
+}
+
+.email-fail-glow {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, transparent 70%);
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.email-fail-glow .icon {
+  font-size: 3rem;
+}
+
+.mockup-email-fail h3 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.mockup-email-fail .fail-desc {
+  font-size: 0.88rem;
+  color: var(--indigo-200-80);
+  line-height: 1.6;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+.mockup-email-fail .fail-desc .amber {
+  color: var(--amber-300);
+  font-weight: 500;
+}
+
+.mockup-email-fail .fail-hint {
+  font-size: 0.82rem;
+  color: rgba(165, 180, 252, 0.6);
+  margin-bottom: 22px;
+  position: relative;
+  z-index: 1;
+}
+
+.mockup-email-fail .btn-glass-pill {
+  position: relative;
+  z-index: 1;
+}
+
+.email-fail-star {
+  position: absolute;
+  bottom: 16px;
+  right: 20px;
+  color: rgba(253, 224, 71, 0.3);
+  font-size: 1rem;
+  z-index: 1;
+}
+
+/* Twinkle dots inside mockups */
+.mockup-twinkle-dot {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  animation: twinkle var(--duration) ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+/* Section 6: Features Grid */
+.features-section {
+  flex-direction: column;
+  text-align: center;
+}
+
+.features-section h2 {
+  font-size: 2.2rem;
+  font-weight: 200;
+  margin-bottom: 48px;
+  letter-spacing: 2px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 700px;
+  width: 100%;
+}
+
+.feature-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  padding: 28px 20px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.3s, transform 0.3s;
+}
+
+.feature-card:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-4px);
+}
+
+.feature-card .icon {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.feature-card .label {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--indigo-200-80);
+  letter-spacing: 0.5px;
+}
+
+/* Section 7: Download CTA */
+.download-section {
+  flex-direction: column;
+  text-align: center;
+}
+
+.download-section h2 {
+  font-size: 2.2rem;
+  font-weight: 200;
+  margin-bottom: 40px;
+  letter-spacing: 2px;
+}
+
+.download-buttons {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.dl-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 400;
+  text-decoration: none;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.dl-btn.active {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.dl-btn.active:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+.dl-btn.disabled {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.35);
+  cursor: default;
+}
+
+.dl-btn .dl-icon {
+  font-size: 1.4rem;
+}
+
+.dl-btn .dl-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.dl-btn .dl-name {
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.dl-btn .dl-status {
+  font-size: 0.75rem;
+  font-weight: 300;
+  opacity: 0.6;
+}
+
+.download-note {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 300;
+}
+
+/* Footer */
+.footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 40px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.footer-links {
+  margin-bottom: 16px;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.4);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 300;
+  margin: 0 12px;
+  transition: color 0.3s;
+}
+
+.footer-links a:hover {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.footer-copy {
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 0.8rem;
+  font-weight: 300;
+}
+
+/* Section Dividers - scroll arrows between story sections */
+.section-divider {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.section-divider svg {
+  width: 20px;
+  height: 20px;
+  stroke: rgba(255, 255, 255, 0.15);
+  animation: bounce 2.5s ease-in-out infinite;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .story-section {
+    gap: 48px;
+  }
+
+  .hero h1 {
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 80px 20px;
+    min-height: auto;
+  }
+
+  .header {
+    padding: 12px 20px;
+  }
+
+  .header-nav a:not(.nav-download) {
+    display: none;
+  }
+
+  .hero {
+    min-height: 100vh;
+    padding-top: 120px;
+  }
+
+  .hero h1 {
+    font-size: 2.2rem;
+    letter-spacing: 2px;
+  }
+
+  .hero .subtitle {
+    font-size: 1rem;
+  }
+
+  .hero-glow {
+    width: 350px;
+    height: 350px;
+  }
+
+  .story-section,
+  .story-section.reverse {
+    flex-direction: column;
+    text-align: center;
+    gap: 36px;
+  }
+
+  .story-text h2 {
+    font-size: 1.6rem;
+  }
+
+  .story-text p {
+    font-size: 1rem;
+  }
+
+  .mockup-reminder {
+    width: 280px;
+    padding: 24px 20px;
+  }
+
+  .mockup-lockscreen {
+    width: 300px;
+    padding: 32px 20px 24px;
+  }
+
+  .lockscreen-time {
+    font-size: 48px;
+  }
+
+  .numpad-btn {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+  }
+
+  .numpad {
+    gap: 10px;
+    max-width: 200px;
+  }
+
+  .mockup-delay {
+    width: 300px;
+  }
+
+  .mockup-email-fail {
+    width: 270px;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .features-section h2,
+  .download-section h2 {
+    font-size: 1.7rem;
+  }
+
+  .download-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dl-btn {
+    width: 240px;
+    justify-content: center;
+  }
+}
+
+/* Make sure story sections with centered content work */
+.story-center {
+  flex-direction: column;
+  text-align: center;
+  align-items: center;
+  gap: 40px;
+}
+</style>
+</head>
+<body>
+
+<!-- Stars Canvas -->
+<div id="stars-canvas"></div>
+
+<!-- Header -->
+<header class="header" id="header">
+  <div class="header-logo">Zzz<span>Sweet</span></div>
+  <nav class="header-nav">
+    <a href="#features">了解更多</a>
+    <a href="#download" class="nav-download">下载</a>
+  </nav>
+</header>
+
+<!-- Section 1: Hero -->
+<section class="section hero" id="hero">
+  <div class="hero-glow"></div>
+  <h1 class="story-element">今晚，让手机早点休息</h1>
+  <p class="subtitle story-element">ZzzSweet — 定时锁屏，守护睡眠</p>
+  <div class="scroll-arrow" onclick="document.getElementById('scene-reminder').scrollIntoView({behavior:'smooth'})">
+    <span>SCROLL</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- Section 2: Reminder -->
+<section class="section" id="scene-reminder">
+  <div class="story-section">
+    <div class="story-text story-element">
+      <h2>温馨提醒</h2>
+      <p>锁屏前 <span class="highlight">15 分钟</span>，你会收到一个温馨的提醒。<br><br>让你有足够时间保存工作、结束对话，从容地准备入睡。</p>
+    </div>
+    <div class="story-mockup story-element">
+      <div class="mockup-reminder">
+        <span class="moon">&#127769;</span>
+        <h3>睡眠时间快到了</h3>
+        <p class="countdown">还有 <strong>15</strong> 分钟锁屏</p>
+        <p class="hint">请保存好工作内容，准备休息吧</p>
+        <button class="btn-glass-pill">知道了</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Divider -->
+<div class="section-divider">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12l7 7 7-7"/>
+  </svg>
+</div>
+
+<!-- Section 3: Lock Screen -->
+<section class="section" id="scene-lock">
+  <div class="story-section reverse">
+    <div class="story-text story-element">
+      <h2>屏幕锁定</h2>
+      <p>到点后，屏幕<span class="highlight">自动锁定</span>。<br><br>解锁密码已发送给你的信任人。想解锁？找 TA 要密码吧。</p>
+    </div>
+    <div class="story-mockup story-element">
+      <div class="mockup-lockscreen" id="lockscreen-mockup">
+        <div class="lockscreen-stars" id="lockscreen-stars"></div>
+        <div class="lockscreen-time">23:00</div>
+        <div class="lockscreen-message">放下手机，好好休息</div>
+        <div class="password-dots">
+          <div class="password-dot filled"></div>
+          <div class="password-dot filled"></div>
+          <div class="password-dot filled"></div>
+          <div class="password-dot"></div>
+          <div class="password-dot"></div>
+          <div class="password-dot"></div>
+        </div>
+        <div class="numpad">
+          <div class="numpad-btn">1</div>
+          <div class="numpad-btn">2</div>
+          <div class="numpad-btn">3</div>
+          <div class="numpad-btn">4</div>
+          <div class="numpad-btn">5</div>
+          <div class="numpad-btn">6</div>
+          <div class="numpad-btn">7</div>
+          <div class="numpad-btn">8</div>
+          <div class="numpad-btn">9</div>
+          <div class="numpad-btn empty"></div>
+          <div class="numpad-btn">0</div>
+          <div class="numpad-btn backspace">&#9003;</div>
+        </div>
+        <div class="lockscreen-footer">睡不着？写点日记吧</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Divider -->
+<div class="section-divider">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12l7 7 7-7"/>
+  </svg>
+</div>
+
+<!-- Section 4: Delay Selector -->
+<section class="section" id="scene-delay">
+  <div class="story-section story-center">
+    <div class="story-text story-element">
+      <h2>灵活解锁</h2>
+      <p>输入密码后，可以选择<span class="highlight">多久后再次锁定</span>。<br>临时需要用手机？没问题，给你灵活的缓冲时间。</p>
+    </div>
+    <div class="story-mockup story-element">
+      <div class="mockup-delay">
+        <h3>解锁成功</h3>
+        <p class="delay-subtitle">选择多久后再次锁定</p>
+        <div class="delay-list">
+          <div class="delay-option">5 分钟</div>
+          <div class="delay-option">15 分钟</div>
+          <div class="delay-option">30 分钟</div>
+          <div class="delay-option">1 小时</div>
+          <div class="delay-option">2 小时</div>
+        </div>
+        <div class="delay-skip">本次不再锁定</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Divider -->
+<div class="section-divider">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12l7 7 7-7"/>
+  </svg>
+</div>
+
+<!-- Section 5: Email Failed -->
+<section class="section" id="scene-safety">
+  <div class="story-section">
+    <div class="story-mockup story-element">
+      <div class="mockup-email-fail">
+        <div class="email-fail-decor-1"></div>
+        <div class="email-fail-decor-2"></div>
+        <!-- Twinkle dots -->
+        <div class="mockup-twinkle-dot" style="top:20%;left:15%;--duration:3s;--delay:0s;"></div>
+        <div class="mockup-twinkle-dot" style="top:35%;right:12%;--duration:4s;--delay:1.5s;"></div>
+        <div class="mockup-twinkle-dot" style="top:70%;left:25%;--duration:3.5s;--delay:0.8s;"></div>
+        <div class="email-fail-glow">
+          <span class="icon">&#128231;</span>
+        </div>
+        <h3>本次锁屏已取消</h3>
+        <p class="fail-desc">密码邮件发送失败（<span class="amber">已重试 3 次</span>）</p>
+        <p class="fail-hint">请检查网络连接后等待下次锁屏</p>
+        <button class="btn-glass-pill">知道了</button>
+        <div class="email-fail-star">&#10022;</div>
+      </div>
+    </div>
+    <div class="story-text story-element">
+      <h2>安全保障</h2>
+      <p>如果邮件发送失败，<span class="highlight">不会强制锁屏</span>。<br><br>确保你的正常使用不受影响。每一个细节，都为你考虑周到。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Divider -->
+<div class="section-divider">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12l7 7 7-7"/>
+  </svg>
+</div>
+
+<!-- Section 6: Features Grid -->
+<section class="section features-section" id="features">
+  <h2 class="story-element">更多贴心功能</h2>
+  <div class="features-grid">
+    <div class="feature-card story-element">
+      <span class="icon">&#9200;</span>
+      <span class="label">定时锁屏</span>
+    </div>
+    <div class="feature-card story-element">
+      <span class="icon">&#128273;</span>
+      <span class="label">每次新密码</span>
+    </div>
+    <div class="feature-card story-element">
+      <span class="icon">&#128231;</span>
+      <span class="label">信任人邮件</span>
+    </div>
+    <div class="feature-card story-element">
+      <span class="icon">&#127769;</span>
+      <span class="label">提前提醒</span>
+    </div>
+    <div class="feature-card story-element">
+      <span class="icon">&#128275;</span>
+      <span class="label">灵活解锁</span>
+    </div>
+    <div class="feature-card story-element">
+      <span class="icon">&#9729;&#65039;</span>
+      <span class="label">云端同步</span>
+    </div>
+  </div>
+</section>
+
+<!-- Section 7: Download CTA -->
+<section class="section download-section" id="download">
+  <h2 class="story-element">准备好改善睡眠了吗？</h2>
+  <div class="download-buttons story-element">
+    <a class="dl-btn active" href="#">
+      <span class="dl-icon">&#63743;</span>
+      <span class="dl-info">
+        <span class="dl-name">macOS</span>
+        <span class="dl-status">立即下载</span>
+      </span>
+    </a>
+    <div class="dl-btn disabled">
+      <span class="dl-icon">&#128187;</span>
+      <span class="dl-info">
+        <span class="dl-name">Windows</span>
+        <span class="dl-status">即将推出</span>
+      </span>
+    </div>
+    <div class="dl-btn disabled">
+      <span class="dl-icon">&#128241;</span>
+      <span class="dl-info">
+        <span class="dl-name">Android</span>
+        <span class="dl-status">即将推出</span>
+      </span>
+    </div>
+  </div>
+  <p class="download-note story-element">iOS 因系统限制暂不支持</p>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-links">
+    <a href="#">隐私政策</a>
+    <a href="#">服务条款</a>
+    <a href="#">联系我们</a>
+  </div>
+  <p class="footer-copy">&copy; 2025 ZzzSweet. All rights reserved.</p>
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  // === Stars Generation ===
+  function createStars() {
+    var canvas = document.getElementById('stars-canvas');
+    var count = 80;
+    var fragment = document.createDocumentFragment();
+    for (var i = 0; i < count; i++) {
+      var star = document.createElement('div');
+      star.className = 'star';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.setProperty('--duration', (2 + Math.random() * 4) + 's');
+      star.style.setProperty('--delay', (Math.random() * 5) + 's');
+      var size = Math.random() < 0.3 ? 3 : (Math.random() < 0.6 ? 2 : 1);
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      fragment.appendChild(star);
+    }
+    canvas.appendChild(fragment);
+  }
+
+  // === Lockscreen Stars ===
+  function createLockscreenStars() {
+    var container = document.getElementById('lockscreen-stars');
+    if (!container) return;
+    var fragment = document.createDocumentFragment();
+    for (var i = 0; i < 20; i++) {
+      var star = document.createElement('div');
+      star.className = 'ls-star';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.setProperty('--duration', (2 + Math.random() * 3) + 's');
+      star.style.setProperty('--delay', (Math.random() * 4) + 's');
+      fragment.appendChild(star);
+    }
+    container.appendChild(fragment);
+  }
+
+  // === Header Scroll Effect ===
+  function initHeaderScroll() {
+    var header = document.getElementById('header');
+    var ticking = false;
+    window.addEventListener('scroll', function() {
+      if (!ticking) {
+        requestAnimationFrame(function() {
+          if (window.scrollY > 60) {
+            header.classList.add('scrolled');
+          } else {
+            header.classList.remove('scrolled');
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+  }
+
+  // === Scroll Reveal via IntersectionObserver ===
+  function initScrollReveal() {
+    var elements = document.querySelectorAll('.story-element');
+    if (!('IntersectionObserver' in window)) {
+      // Fallback: show everything
+      for (var i = 0; i < elements.length; i++) {
+        elements[i].classList.add('visible');
+      }
+      return;
+    }
+
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          // Staggered delay based on sibling order
+          var parent = entry.target.parentElement;
+          var siblings = parent.querySelectorAll('.story-element');
+          var index = 0;
+          for (var i = 0; i < siblings.length; i++) {
+            if (siblings[i] === entry.target) {
+              index = i;
+              break;
+            }
+          }
+          setTimeout(function() {
+            entry.target.classList.add('visible');
+          }, index * 120);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.15,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    elements.forEach(function(el) {
+      observer.observe(el);
+    });
+  }
+
+  // === Interactive Mockups ===
+  function initMockupInteractions() {
+    // Numpad interaction
+    var dots = document.querySelectorAll('.password-dot');
+    var numButtons = document.querySelectorAll('.numpad-btn:not(.empty):not(.backspace)');
+    var backspaceBtn = document.querySelector('.numpad-btn.backspace');
+    var filledCount = 3; // start with 3 filled
+
+    function updateDots() {
+      for (var i = 0; i < dots.length; i++) {
+        if (i < filledCount) {
+          dots[i].classList.add('filled');
+        } else {
+          dots[i].classList.remove('filled');
+        }
+      }
+    }
+
+    numButtons.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (filledCount < 6) {
+          filledCount++;
+          updateDots();
+          // Visual feedback
+          this.style.background = 'rgba(255,255,255,0.25)';
+          var self = this;
+          setTimeout(function() {
+            self.style.background = '';
+          }, 150);
+        }
+        if (filledCount === 6) {
+          // Reset after a moment
+          setTimeout(function() {
+            filledCount = 0;
+            updateDots();
+          }, 600);
+        }
+      });
+    });
+
+    if (backspaceBtn) {
+      backspaceBtn.addEventListener('click', function() {
+        if (filledCount > 0) {
+          filledCount--;
+          updateDots();
+        }
+      });
+    }
+
+    // Delay option hover highlights
+    var delayOptions = document.querySelectorAll('.delay-option');
+    delayOptions.forEach(function(opt) {
+      opt.addEventListener('click', function() {
+        delayOptions.forEach(function(o) { o.style.background = ''; o.style.borderColor = ''; });
+        this.style.background = 'rgba(253, 224, 71, 0.15)';
+        this.style.borderColor = 'rgba(253, 224, 71, 0.3)';
+        var self = this;
+        setTimeout(function() {
+          self.style.background = '';
+          self.style.borderColor = '';
+        }, 800);
+      });
+    });
+  }
+
+  // === Smooth scroll for nav links ===
+  function initSmoothScroll() {
+    var links = document.querySelectorAll('a[href^="#"]');
+    links.forEach(function(link) {
+      link.addEventListener('click', function(e) {
+        var href = this.getAttribute('href');
+        if (href && href.length > 1) {
+          var target = document.querySelector(href);
+          if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      });
+    });
+  }
+
+  // === Init ===
+  document.addEventListener('DOMContentLoaded', function() {
+    createStars();
+    createLockscreenStars();
+    initHeaderScroll();
+    initScrollReveal();
+    initMockupInteractions();
+    initSmoothScroll();
+  });
+})();
+</script>
+</body>
+</html>

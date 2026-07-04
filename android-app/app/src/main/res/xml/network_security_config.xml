@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  网络安全配置：
+  - 默认全站禁止明文（cleartextTrafficPermitted="false"），生产只走 HTTPS。
+  - 信任锚仅系统 CA（不含 user）：用户自行安装的代理/抓包 CA 不被信任，
+    使"WiFi 代理改写 /password/verify 响应绕过锁屏"在未 root 设备上不可行。
+  - 仅本地开发/模拟器地址（10.0.2.2 / localhost / 127.0.0.1）放行明文，供 debug 连宿主机后端。
+    release 永不连接这些地址，故对生产无影响。
+  说明：未做叶子证书 pinning——后端用 Let's Encrypt 证书（约 90 天轮换），
+        pin 叶子公钥会在证书轮换时把已安装 APK 全部打砖，风险高于收益；
+        HTTPS + 仅系统信任锚已覆盖当前威胁模型。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

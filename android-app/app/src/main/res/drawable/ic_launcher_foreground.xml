@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 月亮 + 星星：睡眠主题图标（矢量，minSdk 26 自适应图标无需 PNG） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.5"
+        android:scaleY="0.5"
+        android:translateX="27"
+        android:translateY="27">
+        <path
+            android:fillColor="#FFE9A0"
+            android:pathData="M74,54c0,16.57 -13.43,30 -30,30c-10.2,0 -19.21,-5.09 -24.63,-12.87C21.84,72.36 24.86,73 28,73c16.57,0 30,-13.43 30,-30c0,-8.96 -3.93,-17 -10.16,-22.5C61.77,22.84 74,36.99 74,54z" />
+        <path
+            android:fillColor="#FFF4C9"
+            android:pathData="M82,26l2.35,5.65L90,34l-5.65,2.35L82,42l-2.35,-5.65L74,34l5.65,-2.35z" />
+        <path
+            android:fillColor="#FFF4C9"
+            android:pathData="M68,10l1.57,3.77L73.33,15.33l-3.77,1.57L68,20.67l-1.57,-3.77L62.67,15.33l3.77,-1.57z" />
+    </group>
+</vector>

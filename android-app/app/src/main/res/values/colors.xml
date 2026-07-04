@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 桌面版图标背景紫（与 electron 版图标一致） -->
+    <color name="ic_launcher_background">#5530A9</color>
+</resources>

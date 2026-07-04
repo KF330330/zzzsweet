@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>隐私政策 — ZzzSweet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #080b14;
+            --surface: #0c1022;
+            --stroke: rgba(165, 180, 220, 0.08);
+            --stroke-hover: rgba(165, 180, 220, 0.18);
+            --cream: #e8e4dc;
+            --silver: #9ba4b8;
+            --dim: #5a6380;
+            --gold: #c8a96e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--ink);
+            color: var(--silver);
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+        }
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 9999; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        ::selection { background: rgba(200,169,110,0.12); color: var(--cream); }
+
+        .wrap { max-width: 720px; margin: 0 auto; padding: 0 40px; }
+
+        header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(8, 11, 20, 0.88);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--stroke);
+        }
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            height: 72px; max-width: 720px; margin: 0 auto; padding: 0 40px;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px; font-weight: 600;
+            color: var(--cream); text-decoration: none;
+        }
+        .logo em { font-style: italic; color: var(--gold); font-weight: 400; }
+        .back {
+            color: var(--dim); text-decoration: none;
+            font-size: 13px; transition: color 0.2s;
+        }
+        .back:hover { color: var(--cream); }
+
+        main { padding: 120px 0 80px; }
+
+        h1 {
+            font-family: 'PingFang SC', sans-serif;
+            font-size: 34px; font-weight: 600;
+            color: var(--cream); margin-bottom: 8px;
+        }
+        .meta {
+            font-size: 12px; color: var(--dim);
+            letter-spacing: 0.5px; margin-bottom: 48px;
+        }
+        h2 {
+            font-size: 16px; font-weight: 600;
+            color: var(--gold); margin: 40px 0 14px;
+        }
+        p { margin-bottom: 14px; font-size: 14px; line-height: 1.85; }
+        ul {
+            margin: 12px 0 16px; padding-left: 20px; list-style: none;
+        }
+        ul li {
+            font-size: 14px; line-height: 1.85; margin-bottom: 6px;
+            position: relative; padding-left: 16px;
+        }
+        ul li::before {
+            content: ''; position: absolute; left: 0; top: 10px;
+            width: 4px; height: 4px; border-radius: 50%; background: var(--dim);
+        }
+        strong { color: var(--cream); font-weight: 500; }
+
+        footer {
+            padding: 48px 0; border-top: 1px solid var(--stroke);
+            text-align: center; font-size: 12px; color: var(--dim); opacity: 0.5;
+        }
+    </style>
+
+    <!-- ZzzSweet 自建统计（第一方，2026-07 起替代 GA4/百度统计） -->
+    <script>
+    (function() {
+      var API = 'https://api.zzzsweet.com/api/v1/track/web';
+      function getId(key, useSession) {
+        try {
+          var store = useSession ? sessionStorage : localStorage;
+          var v = store.getItem(key);
+          if (!v) {
+            v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+              : String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+            store.setItem(key, v);
+          }
+          return v;
+        } catch (e) { return null; }
+      }
+      window.zzTrack = function(name, props) {
+        try {
+          var body = JSON.stringify({
+            event_name: name,
+            page: location.pathname,
+            visitor_id: getId('zz_vid', false),
+            session_id: getId('zz_sid', true),
+            referrer: document.referrer || null,
+            props: props || {}
+          });
+          if (navigator.sendBeacon) { navigator.sendBeacon(API, body); }
+          else { fetch(API, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function(){}); }
+        } catch (e) {}
+      };
+      zzTrack('page_view');
+    })();
+    </script>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="index.html" class="logo">Zzz<em>Sweet</em></a>
+            <a href="index.html" class="back">&larr; 返回首页</a>
+        </nav>
+    </header>
+
+    <main class="wrap">
+        <h1>隐私政策</h1>
+        <p class="meta">最后更新：2024 年 1 月</p>
+
+        <p>ZzzSweet（以下简称"我们"）非常重视您的隐私。本隐私政策说明了我们如何收集、使用、存储和保护您的个人信息。使用我们的服务即表示您同意本政策的条款。</p>
+
+        <h2>1. 我们收集的信息</h2>
+        <p>为提供服务，我们会收集以下信息：</p>
+        <ul>
+            <li><strong>账号信息</strong>：注册时提供的邮箱地址和密码（加密存储）</li>
+            <li><strong>信任邮箱</strong>：您指定用于接收每日解锁密码的邮箱地址</li>
+            <li><strong>设置信息</strong>：锁定时间设置、时区、励志语句等偏好设置</li>
+            <li><strong>设备信息</strong>：设备类型和操作系统版本，用于提供兼容的服务</li>
+        </ul>
+
+        <h2>2. 信息使用方式</h2>
+        <p>我们收集的信息仅用于以下目的：</p>
+        <ul>
+            <li>提供定时锁屏服务</li>
+            <li>向您的信任邮箱发送每日解锁密码</li>
+            <li>将设置同步至云端</li>
+            <li>改进和优化我们的服务</li>
+            <li>发送重要的服务通知（如密码重置）</li>
+        </ul>
+
+        <h2>3. 数据存储与安全</h2>
+        <p>我们采取以下措施保护您的信息：</p>
+        <ul>
+            <li>所有密码均使用行业标准算法（bcrypt）加密存储</li>
+            <li>数据传输使用 HTTPS 加密</li>
+            <li>服务器部署在安全的云平台上</li>
+            <li>定期进行安全审计和更新</li>
+        </ul>
+        <p>您的数据存储在安全的数据中心服务器上。</p>
+
+        <h2>4. 信息共享</h2>
+        <p>我们<strong>不会</strong>向第三方出售、出租或以其他方式分享您的个人信息，除非：</p>
+        <ul>
+            <li>获得您的明确同意</li>
+            <li>法律法规要求</li>
+            <li>为保护我们的合法权益所必需（如防止欺诈）</li>
+        </ul>
+
+        <h2>5. 您的权利</h2>
+        <p>您对个人信息享有以下权利：</p>
+        <ul>
+            <li><strong>访问</strong>：随时查看您的账号信息和设置</li>
+            <li><strong>更正</strong>：更新不准确的个人信息</li>
+            <li><strong>删除</strong>：请求删除您的账号及所有相关数据</li>
+            <li><strong>导出</strong>：请求导出您的个人数据</li>
+        </ul>
+        <p>如需行使这些权利，请通过 drl330330@gmail.com 联系我们。</p>
+
+        <h2>6. Cookie 及类似技术</h2>
+        <p>我们的网站和应用可能使用 Cookie 或类似技术来：</p>
+        <ul>
+            <li>保持您的登录状态</li>
+            <li>记住您的偏好设置</li>
+            <li>分析服务使用情况以改善体验</li>
+        </ul>
+
+        <h2>7. 未成年人隐私</h2>
+        <p>我们的服务面向 18 岁及以上用户。如果我们发现收集了未成年人的个人信息，将立即予以删除。</p>
+
+        <h2>8. 政策更新</h2>
+        <p>我们可能会不时更新本隐私政策。更新后的政策将发布在此页面上，重大变更将通过邮件或应用内通知告知。</p>
+
+        <h2>9. 联系我们</h2>
+        <p>如对本隐私政策有任何疑问，请联系我们：</p>
+        <ul>
+            <li>邮箱：drl330330@gmail.com</li>
+        </ul>
+    </main>
+
+    <footer>
+        <div class="wrap">&copy; 2024 ZzzSweet</div>
+    </footer>
+</body>
+</html>

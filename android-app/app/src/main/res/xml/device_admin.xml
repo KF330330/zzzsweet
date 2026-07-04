@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  卸载防护用的设备管理器策略。
+  防卸载对「任何已激活的设备管理器」自动生效，无需声明任何策略。
+  ⚠️ 刻意不声明 <force-lock/> 等高风险策略：部分国产 ROM（ColorOS/MIUI 等）在激活
+  「请求高风险权限」的设备管理器时，会在系统激活页弹出字符验证码（实测看不清且难刷新，
+  见 human/8 录屏）。空策略可让系统激活页退化为普通确认，免去该验证码。
+  本应用锁屏走 LockScreenActivity，从不调用 DevicePolicyManager.lockNow()，故无需 force-lock。
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+    </uses-policies>
+</device-admin>

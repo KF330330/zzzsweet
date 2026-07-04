@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZzzSweet - 睡了么 | 电脑定时锁屏，守护你的睡眠</title>
+<meta name="description" content="ZzzSweet（睡了么）是一款电脑定时锁屏工具，帮你养成健康的睡眠习惯。到点自动锁定电脑，密码发给你信任的人。">
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  font-weight: 400;
+  color: #fff;
+  background: #0f172a;
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== Starry Background ===== */
+#starfield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 40%, #312e81 100%);
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle var(--duration) ease-in-out var(--delay) infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+
+/* ===== Ambient Glow Layers ===== */
+.glow-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+}
+
+.glow-orb-1 {
+  width: 600px;
+  height: 600px;
+  top: -100px;
+  right: -150px;
+  background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%);
+}
+
+.glow-orb-2 {
+  width: 500px;
+  height: 500px;
+  bottom: 20%;
+  left: -100px;
+  background: radial-gradient(circle, rgba(99,102,241,0.1) 0%, transparent 70%);
+}
+
+.glow-orb-3 {
+  width: 400px;
+  height: 400px;
+  top: 50%;
+  right: 10%;
+  background: radial-gradient(circle, rgba(168,85,247,0.08) 0%, transparent 70%);
+}
+
+/* ===== Section Glows (scroll with page) ===== */
+.section-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(100px);
+}
+
+/* ===== Content Wrapper ===== */
+.page-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== Scroll Reveal ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== Header ===== */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 0 2rem;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.header.scrolled {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.05);
+}
+
+.logo {
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  color: #fff;
+}
+
+.logo-zzz {
+  color: rgba(199, 210, 252, 0.9);
+  font-style: italic;
+}
+
+.logo-sweet {
+  color: #fde047;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav a {
+  color: rgba(199, 210, 254, 0.8);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 400;
+  transition: color 0.3s ease;
+}
+
+.nav a:hover {
+  color: #fff;
+}
+
+.lang-switch {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  font-size: 0.8rem !important;
+  letter-spacing: 0.02em;
+  transition: all 0.3s ease;
+}
+
+.lang-switch:hover {
+  border-color: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.08);
+}
+
+.mobile-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* ===== Glass Button Styles ===== */
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 9999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  letter-spacing: 0.03em;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(253,224,71,0.15), rgba(253,224,71,0.05));
+  border: 1px solid rgba(253,224,71,0.4);
+  color: #fde047;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, rgba(253,224,71,0.25), rgba(253,224,71,0.1));
+  border-color: rgba(253,224,71,0.6);
+  box-shadow: 0 0 30px rgba(253,224,71,0.15);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(199, 210, 254, 0.9);
+}
+
+.btn-ghost:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.2);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ===== Hero Section ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 72px 2rem 4rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.hero-inner {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  width: 100%;
+}
+
+.hero-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-tagline {
+  color: rgba(165, 180, 252, 1);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  letter-spacing: 0.15em;
+}
+
+.hero-tagline .sparkle {
+  color: #fde047;
+  margin-right: 0.3em;
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 400;
+  line-height: 1.25;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-title em {
+  font-style: normal;
+  color: #fde047;
+}
+
+.hero-desc {
+  color: rgba(199, 210, 254, 0.85);
+  font-size: 1.05rem;
+  line-height: 1.75;
+  margin-bottom: 2.5rem;
+  max-width: 520px;
+  font-weight: 500;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.hero-mockup {
+  flex: 0 0 410px;
+  display: flex;
+  justify-content: center;
+}
+
+/* ===== Lock Screen Mockup (Real Screenshot) ===== */
+.mockup-laptop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mockup-screen {
+  width: 410px;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-bottom: none;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.03),
+    0 25px 80px -12px rgba(0,0,0,0.5),
+    0 0 120px rgba(139,92,246,0.08);
+  position: relative;
+}
+
+/* Laptop notch/camera */
+.mockup-screen::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  z-index: 2;
+}
+
+.mockup-screen img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Laptop base/chin */
+.mockup-base {
+  width: 448px;
+  height: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+  border-radius: 0 0 4px 4px;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid rgba(255,255,255,0.12);
+  position: relative;
+}
+
+.mockup-base::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30%;
+  height: 4px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 0 0 8px 8px;
+}
+
+
+/* ===== Sections Common ===== */
+section {
+  position: relative;
+  padding: 6rem 2rem;
+}
+
+.section-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.section-sparkle {
+  color: #fde047;
+  font-size: 0.85rem;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.section-title {
+  font-size: 2.5rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+}
+
+.section-subtitle {
+  color: rgba(199, 210, 254, 0.65);
+  font-size: 1rem;
+  font-weight: 500;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ===== Features Section ===== */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+
+.feature-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px;
+  padding: 2.25rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+}
+
+.feature-card:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(255,255,255,0.12);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px -15px rgba(0,0,0,0.3);
+}
+
+.feature-icon {
+  font-size: 1.75rem;
+  margin-bottom: 1.25rem;
+  display: block;
+}
+
+.feature-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+
+.feature-desc {
+  color: rgba(199, 210, 254, 0.75);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+/* ===== How It Works Section ===== */
+.steps-section {
+  position: relative;
+}
+
+.steps-container {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  position: relative;
+}
+
+.steps-line {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 55%;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, rgba(165,180,252,0.2) 0px, rgba(165,180,252,0.2) 6px, transparent 6px, transparent 12px);
+}
+
+.step-item {
+  flex: 1;
+  max-width: 280px;
+  text-align: center;
+  position: relative;
+}
+
+.step-number {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  font-size: 1.5rem;
+  font-weight: 400;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  position: relative;
+  z-index: 2;
+  color: #fde047;
+}
+
+.step-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+
+.step-desc {
+  color: rgba(199, 210, 254, 0.7);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+/* ===== Download Section ===== */
+.download-section {
+  text-align: center;
+  position: relative;
+}
+
+.download-section .section-glow-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%);
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.download-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+
+.download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.125rem 2rem;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  min-width: 220px;
+  justify-content: center;
+}
+
+.download-btn-active {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+}
+
+.download-btn-active:hover {
+  background: rgba(255,255,255,0.16);
+  border-color: rgba(255,255,255,0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px -8px rgba(0,0,0,0.3);
+}
+
+.download-btn-disabled {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.35);
+  cursor: default;
+}
+
+.download-btn .btn-icon {
+  font-size: 1.5rem;
+}
+
+.download-btn .btn-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.3;
+}
+
+.download-btn .btn-label small {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  font-weight: 500;
+}
+
+.download-note {
+  color: rgba(165, 180, 252, 0.5);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+/* ===== Footer ===== */
+.footer {
+  position: relative;
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  max-width: 600px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.footer-links a {
+  color: rgba(199, 210, 254, 0.5);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 400;
+  transition: color 0.3s;
+}
+
+.footer-links a:hover {
+  color: rgba(199, 210, 254, 0.9);
+}
+
+.footer-copy {
+  color: rgba(165, 180, 252, 0.3);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+/* ===== Decorative Circles ===== */
+.deco-circle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* ===== Mobile Nav Overlay ===== */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 99;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.mobile-nav.open {
+  display: flex;
+}
+
+.mobile-nav a {
+  color: rgba(199, 210, 254, 0.9);
+  text-decoration: none;
+  font-size: 1.25rem;
+  font-weight: 300;
+  transition: color 0.3s;
+}
+
+.mobile-nav a:hover {
+  color: #fff;
+}
+
+.mobile-nav-close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.5rem;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.75rem;
+  cursor: pointer;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+  .hero-inner {
+    gap: 2rem;
+  }
+
+  .hero-mockup {
+    flex: 0 0 340px;
+  }
+
+  .mockup-screen {
+    width: 320px;
+  }
+
+  .mockup-base {
+    width: 350px;
+  }
+
+  section {
+    padding: 5.5rem 2rem;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0 1.5rem;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .mobile-toggle {
+    display: block;
+  }
+
+  .hero {
+    padding: 72px 1.5rem 3rem;
+    min-height: auto;
+  }
+
+  .hero-inner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hero-title {
+    font-size: 2.25rem;
+  }
+
+  .hero-desc {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-buttons {
+    justify-content: center;
+  }
+
+  .hero-mockup {
+    flex: none;
+    order: -1;
+    margin-bottom: 2rem;
+  }
+
+  .mockup-screen {
+    width: 300px;
+  }
+
+  .mockup-base {
+    width: 330px;
+    height: 12px;
+  }
+
+  section {
+    padding: 4rem 1.5rem;
+  }
+
+  .section-title {
+    font-size: 2rem;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .feature-card {
+    padding: 1.5rem;
+  }
+
+  .steps-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .steps-line {
+    display: none;
+  }
+
+  .step-number {
+    width: 64px;
+    height: 64px;
+    font-size: 1.35rem;
+    font-weight: 300;
+  }
+
+  .download-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .download-btn {
+    width: 100%;
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 1.85rem;
+  }
+
+  .hero-desc {
+    font-size: 1rem;
+  }
+
+  .section-title {
+    font-size: 1.75rem;
+  }
+
+  .mockup-screen {
+    width: 260px;
+  }
+
+  .mockup-base {
+    width: 285px;
+    height: 10px;
+  }
+
+  .step-number {
+    width: 56px;
+    height: 56px;
+    font-size: 1.25rem;
+  }
+
+  .download-btn {
+    max-width: 100%;
+    padding: 0.875rem 1.5rem;
+  }
+}
+
+/* ===== Subtle float animation for mockup ===== */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.mockup-laptop {
+  animation: float 6s ease-in-out infinite;
+}
+
+</style>
+
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9BVDR8GRYC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-9BVDR8GRYC');
+</script>
+
+<!-- 百度统计 -->
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?78ecc959e7764eb18320544f8e3669c4";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+
+<!-- Starfield Background -->
+<div id="starfield"></div>
+
+<!-- Ambient Glow -->
+<div class="glow-layer">
+  <div class="glow-orb glow-orb-1"></div>
+  <div class="glow-orb glow-orb-2"></div>
+  <div class="glow-orb glow-orb-3"></div>
+</div>
+
+<!-- Page Content -->
+<div class="page-content">
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <a href="#" class="logo"><span class="logo-zzz">Zzz</span><span class="logo-sweet">Sweet</span></a>
+    <nav class="nav">
+      <a href="#features">功能特点</a>
+      <a href="#how-it-works">使用流程</a>
+      <a href="#download">下载</a>
+      <a href="index.html" class="lang-switch">EN</a>
+    </nav>
+    <button class="mobile-toggle" id="mobileToggle" aria-label="打开菜单">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </header>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-close" id="mobileNavClose" aria-label="关闭菜单">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <a href="#features" class="mobile-nav-link">功能特点</a>
+    <a href="#how-it-works" class="mobile-nav-link">使用流程</a>
+    <a href="#download" class="mobile-nav-link">下载</a>
+    <a href="index.html" class="mobile-nav-link lang-switch">EN</a>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <!-- Decorative circles -->
+    <div class="deco-circle" style="width:300px;height:300px;top:15%;right:-5%;background:rgba(168,85,247,0.05);"></div>
+    <div class="deco-circle" style="width:200px;height:200px;bottom:10%;left:5%;background:rgba(99,102,241,0.04);"></div>
+
+    <div class="hero-inner">
+      <div class="hero-text reveal">
+        <p class="hero-tagline"><span class="sparkle">&#10022;</span>到点锁电脑，帮你按时入睡</p>
+        <h1 class="hero-title">定时锁屏<br>守护你的<em>睡眠</em></h1>
+        <p class="hero-desc">到点自动锁定电脑，每次生成新密码，发给你信任的人。想玩也玩不了，用技术手段帮你养成早睡习惯。</p>
+        <div class="hero-buttons">
+          <a href="#download" class="btn-glass btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            免费下载
+          </a>
+          <a href="#how-it-works" class="btn-glass btn-ghost">了解使用流程</a>
+        </div>
+      </div>
+
+      <div class="hero-mockup reveal">
+        <div class="mockup-laptop">
+          <div class="mockup-screen">
+            <img src="screenshot-lockscreen.png" alt="ZzzSweet 锁屏界面" loading="lazy">
+          </div>
+          <div class="mockup-base"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features">
+    <div class="section-container">
+      <!-- Decorative glow -->
+      <div class="deco-circle" style="width:400px;height:400px;top:-10%;left:-10%;background:radial-gradient(circle,rgba(99,102,241,0.08) 0%,transparent 70%);"></div>
+
+      <div class="section-header reveal">
+        <span class="section-sparkle">&#10022; &#10022; &#10022;</span>
+        <h2 class="section-title">功能特点</h2>
+        <p class="section-subtitle">简单而强大的功能，帮你建立健康的睡眠习惯</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <span class="feature-icon">&#9200;</span>
+          <h3 class="feature-title">定时锁屏</h3>
+          <p class="feature-desc">设定你的睡眠时间，到点自动全屏锁定电脑。支持跨夜时间段设置，如 23:00 到次日 07:00。</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">&#128273;</span>
+          <h3 class="feature-title">每次新密码</h3>
+          <p class="feature-desc">每次锁屏自动生成全新的 6 位数字密码，安全随机，无法预测和猜测。</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">&#128231;</span>
+          <h3 class="feature-title">信任人邮件</h3>
+          <p class="feature-desc">密码只发送给你指定的信任人。有紧急情况时，联系他们获取密码即可解锁。</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">&#127769;</span>
+          <h3 class="feature-title">温馨提醒</h3>
+          <p class="feature-desc">锁屏前弹出倒计时提醒，留出时间保存工作内容，从容准备入睡。</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">&#128275;</span>
+          <h3 class="feature-title">灵活解锁</h3>
+          <p class="feature-desc">输入正确密码后可选择延迟锁屏或跳过本次。紧急情况也能灵活应对。</p>
+        </div>
+        <div class="feature-card reveal">
+          <span class="feature-icon">&#9729;&#65039;</span>
+          <h3 class="feature-title">云端同步</h3>
+          <p class="feature-desc">注册账号后，设置自动同步到云端。多设备共享配置，换机无忧。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section id="how-it-works" class="steps-section">
+    <div class="section-container">
+      <!-- Decorative glow -->
+      <div class="deco-circle" style="width:500px;height:500px;top:20%;right:-15%;background:radial-gradient(circle,rgba(139,92,246,0.07) 0%,transparent 70%);"></div>
+
+      <div class="section-header reveal">
+        <span class="section-sparkle">&#10022;</span>
+        <h2 class="section-title">三步开始好睡眠</h2>
+        <p class="section-subtitle">简单三步，开启你的健康睡眠之旅</p>
+      </div>
+
+      <div class="steps-container">
+        <div class="steps-line"></div>
+
+        <div class="step-item reveal">
+          <div class="step-number">1</div>
+          <h3 class="step-title">注册账号</h3>
+          <p class="step-desc">输入邮箱，设置密码，一分钟完成注册。</p>
+        </div>
+
+        <div class="step-item reveal">
+          <div class="step-number">2</div>
+          <h3 class="step-title">设置信任人</h3>
+          <p class="step-desc">填写信任人的邮箱地址。锁屏密码只会发给这个人，有急事找他要就行。</p>
+        </div>
+
+        <div class="step-item reveal">
+          <div class="step-number">3</div>
+          <h3 class="step-title">设定时间</h3>
+          <p class="step-desc">选择锁屏开始和结束时间。比如 23:00 锁屏，07:00 自动解锁，到点自动执行。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download Section -->
+  <section id="download" class="download-section">
+    <div class="section-container">
+      <div class="section-glow-center"></div>
+
+      <div class="section-header reveal">
+        <span class="section-sparkle">&#10022;</span>
+        <h2 class="section-title">开始你的好睡眠</h2>
+        <p class="section-subtitle">下载 ZzzSweet，今晚让电脑帮你按时入睡</p>
+      </div>
+
+      <div class="download-buttons reveal">
+        <a href="#" class="download-btn download-btn-active" id="mac-dl" onclick="downloadMac(event)">
+          <span class="btn-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          </span>
+          <span class="btn-label">
+            <small>下载适用于</small>
+            macOS
+          </span>
+        </a>
+
+        <a href="ZzzSweet.Setup.1.0.3.exe" class="download-btn download-btn-active">
+          <span class="btn-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+          </span>
+          <span class="btn-label">
+            <small>下载适用于</small>
+            Windows
+          </span>
+        </a>
+
+        <div class="download-btn download-btn-disabled">
+          <span class="btn-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" opacity="0.4"><path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v7c0 .83.67 1.5 1.5 1.5S5 17.33 5 16.5v-7C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5.84l1.3-1.3c.2-.2.2-.51 0-.71-.2-.2-.51-.2-.71 0l-1.48 1.48C13.85 1.23 12.95 1 12 1c-.96 0-1.86.23-2.66.63L7.85.15c-.2-.2-.51-.2-.71 0-.2.2-.2.51 0 .71l1.31 1.31C6.97 3.26 6 5.01 6 7h12c0-1.99-.97-3.75-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg>
+          </span>
+          <span class="btn-label">
+            <small>即将推出</small>
+            Android
+          </span>
+        </div>
+      </div>
+
+      <p class="download-note reveal">iOS 因系统限制暂不支持</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="privacy-zh.html">隐私政策</a>
+      <a href="terms-zh.html">服务条款</a>
+      <a href="mailto:support@zzzsweet.com">联系我们</a>
+    </div>
+    <p class="footer-copy">&copy; 2025 ZzzSweet. All rights reserved.</p>
+  </footer>
+
+</div><!-- .page-content -->
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== Generate Stars =====
+  function createStars() {
+    var starfield = document.getElementById('starfield');
+    var count = 180;
+    var fragment = document.createDocumentFragment();
+
+    for (var i = 0; i < count; i++) {
+      var star = document.createElement('div');
+      star.className = 'star';
+      var size = Math.random() * 2 + 1;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.setProperty('--duration', (Math.random() * 4 + 2) + 's');
+      star.style.setProperty('--delay', (Math.random() * 5) + 's');
+      fragment.appendChild(star);
+    }
+    starfield.appendChild(fragment);
+  }
+
+
+  // ===== Header Scroll Effect =====
+  function initHeaderScroll() {
+    var header = document.getElementById('header');
+    var scrolled = false;
+
+    function onScroll() {
+      var isScrolled = window.scrollY > 50;
+      if (isScrolled !== scrolled) {
+        scrolled = isScrolled;
+        if (scrolled) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  // ===== Scroll Reveal =====
+  function initScrollReveal() {
+    var reveals = document.querySelectorAll('.reveal');
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -60px 0px'
+      });
+
+      reveals.forEach(function(el) {
+        observer.observe(el);
+      });
+    } else {
+      // Fallback: show everything
+      reveals.forEach(function(el) {
+        el.classList.add('visible');
+      });
+    }
+  }
+
+  // ===== Mobile Nav =====
+  function initMobileNav() {
+    var toggle = document.getElementById('mobileToggle');
+    var nav = document.getElementById('mobileNav');
+    var close = document.getElementById('mobileNavClose');
+    var links = nav.querySelectorAll('a');
+
+    toggle.addEventListener('click', function() {
+      nav.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+
+    close.addEventListener('click', function() {
+      nav.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+
+    links.forEach(function(link) {
+      link.addEventListener('click', function() {
+        nav.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+  }
+
+
+  // ===== Staggered Reveal Delays =====
+  function initStaggeredReveal() {
+    var cards = document.querySelectorAll('.feature-card.reveal');
+    cards.forEach(function(card, i) {
+      card.style.transitionDelay = (i * 0.1) + 's';
+    });
+
+    var steps = document.querySelectorAll('.step-item.reveal');
+    steps.forEach(function(step, i) {
+      step.style.transitionDelay = (i * 0.15) + 's';
+    });
+  }
+
+  // ===== Init =====
+  document.addEventListener('DOMContentLoaded', function() {
+    createStars();
+    initHeaderScroll();
+    initScrollReveal();
+    initMobileNav();
+    initStaggeredReveal();
+    initAnalytics();
+  });
+})();
+
+// Mac download with chip detection
+function downloadMac(e) {
+  e.preventDefault();
+  var url = 'ZzzSweet-1.0.3-arm64.dmg';
+  var chipType = 'arm64';
+  try {
+    var c = document.createElement('canvas');
+    var gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (gl) {
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if (ext) {
+        var r = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+        if (r && !r.includes('Apple')) {
+          url = 'ZzzSweet-1.0.3.dmg';
+          chipType = 'intel';
+        }
+      }
+    }
+  } catch(err) {}
+  if (typeof gtag === 'function') {
+    gtag('event', 'download_click', { chip_type: chipType, os: 'macos', file: url });
+  }
+  if (typeof _hmt !== 'undefined') {
+    _hmt.push(['_trackEvent', 'download', 'click', chipType]);
+  }
+  window.location.href = url;
+}
+
+// Analytics: scroll depth, outbound clicks, CTA clicks
+function initAnalytics() {
+  // Scroll depth
+  var scrollMarks = [25, 50, 75, 100];
+  var scrollMarksFired = {};
+  window.addEventListener('scroll', function() {
+    var scrollPercent = Math.round(
+      (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100
+    );
+    scrollMarks.forEach(function(mark) {
+      if (scrollPercent >= mark && !scrollMarksFired[mark]) {
+        scrollMarksFired[mark] = true;
+        if (typeof gtag === 'function') {
+          gtag('event', 'scroll_depth', { percent_scrolled: mark });
+        }
+      }
+    });
+  });
+
+  // Outbound clicks
+  document.querySelectorAll('a[href^="http"], a[href^="mailto:"]').forEach(function(link) {
+    link.addEventListener('click', function() {
+      var href = this.getAttribute('href');
+      if (href.indexOf(window.location.hostname) === -1) {
+        if (typeof gtag === 'function') {
+          gtag('event', 'outbound_click', { link_url: href, link_text: this.textContent.trim() });
+        }
+      }
+    });
+  });
+
+  // CTA clicks
+  document.querySelectorAll('.btn-glass, .download-btn-active').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (typeof gtag === 'function') {
+        gtag('event', 'cta_click', {
+          button_text: this.textContent.trim(),
+          section: this.closest('section') ? this.closest('section').id || 'unknown' : 'header'
+        });
+      }
+      if (typeof _hmt !== 'undefined') {
+        _hmt.push(['_trackEvent', 'cta', 'click', this.textContent.trim()]);
+      }
+    });
+  });
+}
+</script>
+</body>
+</html>

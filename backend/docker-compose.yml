@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/zzzsweet
+      - REDIS_URL=redis://redis:6379/0
+      - JWT_SECRET_KEY=dev-secret-key-change-in-production
+      - DEBUG=true
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - EMAIL_FROM=noreply@zzzsweet.com
+      - GA4_PROPERTY_ID=403557680
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/ga4-credentials.json
+      - BAIDU_TONGJI_SITE_ID=22887134
+      - BAIDU_TONGJI_ACCESS_TOKEN=
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - .:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=zzzsweet
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:

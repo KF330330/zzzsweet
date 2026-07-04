@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方案 A · 精致 MacBook — ZzzSweet</title>
+<style>
+/* ===== Reset ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  font-weight: 400;
+  color: #fff;
+  background: #0f172a;
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== Starry Background ===== */
+#starfield {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 40%, #312e81 100%);
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle var(--duration) ease-in-out var(--delay) infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
+}
+
+/* ===== Ambient Glow ===== */
+.glow-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.glow-orb { position: absolute; border-radius: 50%; filter: blur(80px); }
+.glow-orb-1 { width: 600px; height: 600px; top: -100px; right: -150px;
+  background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%); }
+.glow-orb-2 { width: 500px; height: 500px; bottom: 20%; left: -100px;
+  background: radial-gradient(circle, rgba(99,102,241,0.10) 0%, transparent 70%); }
+.glow-orb-3 { width: 400px; height: 400px; top: 50%; right: 10%;
+  background: radial-gradient(circle, rgba(168,85,247,0.08) 0%, transparent 70%); }
+
+.page-content { position: relative; z-index: 1; }
+
+/* ===== Mockup Tag (top-right) ===== */
+.mockup-tag {
+  position: fixed; top: 16px; right: 20px; z-index: 200;
+  padding: 6px 12px;
+  background: rgba(253,224,71,0.12);
+  border: 1px solid rgba(253,224,71,0.4);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fde047;
+  letter-spacing: 0.05em;
+  backdrop-filter: blur(12px);
+}
+
+/* ===== Buttons ===== */
+.btn-glass {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 9999px;
+  font-size: 0.9rem; font-weight: 600;
+  font-family: inherit; text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(12px);
+  letter-spacing: 0.03em;
+}
+.btn-primary {
+  background: linear-gradient(135deg, rgba(253,224,71,0.15), rgba(253,224,71,0.05));
+  border: 1px solid rgba(253,224,71,0.4);
+  color: #fde047;
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, rgba(253,224,71,0.25), rgba(253,224,71,0.1));
+  box-shadow: 0 0 30px rgba(253,224,71,0.15);
+  transform: translateY(-1px);
+}
+.btn-ghost {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(199, 210, 254, 0.9);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.12); transform: translateY(-1px); }
+
+/* ===== Hero Layout ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 72px 2rem 4rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+.hero-inner { display: flex; align-items: center; gap: 3rem; width: 100%; }
+.hero-text { flex: 1; min-width: 0; }
+.hero-tagline {
+  color: rgba(165, 180, 252, 1);
+  font-size: 0.8rem; font-weight: 600;
+  margin-bottom: 1rem; letter-spacing: 0.15em;
+}
+.hero-tagline .sparkle { color: #fde047; margin-right: 0.3em; }
+.hero-title {
+  font-size: 3.5rem; font-weight: 400; line-height: 1.25;
+  margin-bottom: 1.5rem; letter-spacing: -0.02em;
+}
+.hero-title em { font-style: normal; color: #fde047; }
+.hero-desc {
+  color: rgba(199, 210, 254, 0.85);
+  font-size: 1.05rem; line-height: 1.75;
+  margin-bottom: 2.5rem; max-width: 520px;
+  font-weight: 500;
+}
+.hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero-mockup { flex: 0 0 410px; display: flex; justify-content: center; }
+
+/* ============================================ */
+/* === 方案 A 专属：精致 MacBook + 重做屏幕 === */
+/* ============================================ */
+
+/* 强化外部投影：MacBook 漂浮感 */
+.mockup-stage {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+}
+.mockup-stage::before {
+  content: '';
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 360px;
+  height: 40px;
+  background: radial-gradient(ellipse, rgba(139,92,246,0.5) 0%, transparent 70%);
+  filter: blur(28px);
+  z-index: 0;
+  animation: shadow-pulse 8s ease-in-out infinite;
+}
+@keyframes shadow-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.85; }
+  50%      { transform: translateX(-50%) scale(0.85); opacity: 0.55; }
+}
+
+.mockup-laptop-a {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  animation: float-a 8s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes float-a {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+
+/* 屏幕：黑色内 bezel + 紫色光晕 */
+.macbook-screen {
+  position: relative;
+  width: 410px;
+  height: 256px;
+  border-radius: 14px 14px 0 0;
+  background: #0a0a0c;
+  padding: 14px 10px 18px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.08),    /* 屏幕高光描边 */
+    0 0 0 1px rgba(255,255,255,0.06),
+    0 25px 80px -12px rgba(0,0,0,0.6),
+    0 0 100px rgba(168,85,247,0.18);            /* 紫色环境光 */
+}
+/* 摄像头 */
+.macbook-screen::before {
+  content: '';
+  position: absolute;
+  top: 5px; left: 50%;
+  transform: translateX(-50%);
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+}
+/* 屏幕表面反光（左上→右下对角光） */
+.macbook-screen::after {
+  content: '';
+  position: absolute;
+  inset: 14px 10px 18px;
+  border-radius: 4px;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,0.07) 0%,
+    rgba(255,255,255,0.02) 28%,
+    transparent 50%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  z-index: 5;
+}
+
+/* 屏幕内容容器（替代静态 PNG） */
+.lock-content {
+  position: relative;
+  width: 100%; height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 18%, rgba(251,191,36,0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 30% 80%, rgba(168,85,247,0.18) 0%, transparent 55%),
+    linear-gradient(170deg, #1a1342 0%, #2d1b69 50%, #3d2459 100%);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 18px 14px 12px;
+}
+/* 屏幕内星空（小尺寸） */
+.lock-content::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 18%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(1px 1px at 75% 24%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1px 1px at 35% 38%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 88% 55%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1px 1px at 12% 65%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1.5px 1.5px at 65% 80%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 92% 92%, rgba(255,255,255,0.5), transparent);
+}
+/* 月亮 */
+.lock-moon {
+  position: absolute;
+  top: 16px; right: 28px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fef3c7 0%, #fbbf24 60%, #b45309 100%);
+  box-shadow:
+    0 0 22px rgba(251,191,36,0.6),
+    inset -6px -3px 8px rgba(0,0,0,0.25);
+}
+/* 时钟 */
+.lock-time {
+  position: relative;
+  margin-top: 10px;
+  font-size: 38px;
+  font-weight: 200;
+  letter-spacing: 0.04em;
+  color: #fff;
+  font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
+  text-shadow: 0 2px 12px rgba(168,85,247,0.4);
+  z-index: 1;
+}
+/* 标语 */
+.lock-tagline {
+  position: relative;
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(253,224,71,0.85);
+  letter-spacing: 0.18em;
+  font-weight: 500;
+  text-shadow: 0 0 8px rgba(251,191,36,0.3);
+  z-index: 1;
+}
+/* 进度条（替代 6 个圆点） */
+.lock-progress {
+  position: relative;
+  margin-top: 14px;
+  display: flex; gap: 6px;
+  z-index: 1;
+}
+.lock-progress span {
+  width: 16px; height: 2px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 1px;
+}
+.lock-progress span.filled { background: rgba(253,224,71,0.85); box-shadow: 0 0 6px rgba(253,224,71,0.5); }
+/* 键盘（毛玻璃） */
+.lock-keypad {
+  position: relative;
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 36px);
+  gap: 8px;
+  z-index: 1;
+}
+.lock-keypad button {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.92);
+  font-size: 14px;
+  font-weight: 300;
+  font-family: 'SF Mono', monospace;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.lock-keypad button:hover { background: rgba(255,255,255,0.14); }
+.lock-keypad svg { width: 13px; height: 13px; stroke: rgba(255,255,255,0.7); fill: none; stroke-width: 1.5; }
+
+/* 底座：楔形（梯形） */
+.macbook-base {
+  width: 460px;
+  height: 14px;
+  margin-top: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.08) 30%, rgba(0,0,0,0.4) 100%);
+  clip-path: polygon(2% 0, 98% 0, 96% 100%, 4% 100%);
+  position: relative;
+  border-top: 1px solid rgba(255,255,255,0.25);
+}
+/* 底座中央凹槽（开机指示） */
+.macbook-base::before {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px; height: 2px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(0,0,0,0.6);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1024px) {
+  .hero-inner { gap: 2rem; }
+  .hero-mockup { flex: 0 0 340px; }
+  .macbook-screen { width: 320px; height: 200px; padding: 12px 8px 14px; }
+  .macbook-screen::before { width: 5px; height: 5px; }
+  .macbook-base { width: 360px; height: 12px; }
+  .lock-time { font-size: 30px; }
+  .lock-keypad { grid-template-columns: repeat(3, 32px); gap: 6px; }
+  .lock-keypad button { width: 32px; height: 32px; font-size: 12px; }
+  .mockup-stage::before { width: 280px; }
+}
+@media (max-width: 768px) {
+  .hero { padding: 72px 1.5rem 3rem; min-height: auto; }
+  .hero-inner { flex-direction: column; text-align: center; }
+  .hero-title { font-size: 2.25rem; }
+  .hero-desc { margin-left: auto; margin-right: auto; }
+  .hero-buttons { justify-content: center; }
+  .hero-mockup { flex: none; order: -1; margin-bottom: 2rem; }
+  .macbook-screen { width: 300px; height: 188px; }
+  .macbook-base { width: 336px; }
+}
+@media (max-width: 480px) {
+  .hero-title { font-size: 1.85rem; }
+  .macbook-screen { width: 270px; height: 170px; padding: 10px 8px 12px; }
+  .macbook-base { width: 300px; height: 10px; }
+  .lock-time { font-size: 26px; }
+  .lock-keypad { grid-template-columns: repeat(3, 28px); gap: 5px; }
+  .lock-keypad button { width: 28px; height: 28px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+
+<div class="mockup-tag">方案 A · 精致 MacBook</div>
+
+<div id="starfield"></div>
+<div class="glow-layer">
+  <div class="glow-orb glow-orb-1"></div>
+  <div class="glow-orb glow-orb-2"></div>
+  <div class="glow-orb glow-orb-3"></div>
+</div>
+
+<div class="page-content">
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="hero-tagline"><span class="sparkle">&#10022;</span>到点锁电脑，帮你按时入睡</p>
+        <h1 class="hero-title">定时锁屏<br>守护你的<em>睡眠</em></h1>
+        <p class="hero-desc">到点自动锁定电脑，每次生成新密码，发给你信任的人。想玩也玩不了，用技术手段帮你养成早睡习惯。</p>
+        <div class="hero-buttons">
+          <a href="#" class="btn-glass btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            免费下载
+          </a>
+          <a href="#" class="btn-glass btn-ghost">了解使用流程</a>
+        </div>
+      </div>
+
+      <div class="hero-mockup">
+        <div class="mockup-stage">
+          <div class="mockup-laptop-a">
+            <div class="macbook-screen">
+              <div class="lock-content">
+                <div class="lock-moon"></div>
+                <div class="lock-time">18:28</div>
+                <div class="lock-tagline">好好睡觉，明天更好</div>
+                <div class="lock-progress">
+                  <span class="filled"></span>
+                  <span class="filled"></span>
+                  <span class="filled"></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="lock-keypad">
+                  <button>1</button><button>2</button><button>3</button>
+                  <button>4</button><button>5</button><button>6</button>
+                  <button>7</button><button>8</button><button>9</button>
+                  <button><svg viewBox="0 0 24 24"><path d="M3 12l5-5h12v10H8z M11 9l4 6 M15 9l-4 6"/></svg></button>
+                  <button>0</button>
+                  <button><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <div class="macbook-base"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  function createStars() {
+    var sf = document.getElementById('starfield');
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 180; i++) {
+      var s = document.createElement('div');
+      s.className = 'star';
+      var sz = Math.random() * 2 + 1;
+      s.style.width = sz + 'px';
+      s.style.height = sz + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.setProperty('--duration', (Math.random() * 4 + 2) + 's');
+      s.style.setProperty('--delay', (Math.random() * 5) + 's');
+      frag.appendChild(s);
+    }
+    sf.appendChild(frag);
+  }
+  document.addEventListener('DOMContentLoaded', createStars);
+})();
+</script>
+
+</body>
+</html>

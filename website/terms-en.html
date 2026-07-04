@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service — ZzzSweet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Sora:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #080b14;
+            --surface: #0c1022;
+            --elevated: #111730;
+            --stroke: rgba(165, 180, 220, 0.08);
+            --stroke-hover: rgba(165, 180, 220, 0.18);
+            --cream: #e8e4dc;
+            --silver: #9ba4b8;
+            --dim: #5a6380;
+            --gold: #c8a96e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--ink);
+            color: var(--silver);
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+        }
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 9999; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        ::selection { background: rgba(200,169,110,0.12); color: var(--cream); }
+
+        .wrap {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(8, 11, 20, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--stroke);
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 72px;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px; font-weight: 600;
+            color: var(--cream); text-decoration: none;
+        }
+        .logo em { font-style: italic; color: var(--gold); font-weight: 400; }
+        .back {
+            color: var(--dim); text-decoration: none;
+            font-size: 13px; letter-spacing: 0.3px;
+            transition: color 0.2s;
+        }
+        .back:hover { color: var(--cream); }
+
+        main { padding: 120px 0 80px; }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px; font-weight: 400;
+            color: var(--cream); margin-bottom: 8px;
+        }
+        .meta {
+            font-size: 12px; color: var(--dim);
+            letter-spacing: 0.5px; margin-bottom: 48px;
+        }
+
+        h2 {
+            font-family: 'Sora', sans-serif;
+            font-size: 16px; font-weight: 600;
+            color: var(--gold); margin: 40px 0 14px;
+            letter-spacing: -0.2px;
+        }
+
+        p { margin-bottom: 14px; font-size: 14px; line-height: 1.85; }
+
+        ul {
+            margin: 12px 0 16px;
+            padding-left: 20px;
+            list-style: none;
+        }
+        ul li {
+            font-size: 14px; line-height: 1.85;
+            margin-bottom: 6px;
+            position: relative;
+            padding-left: 16px;
+        }
+        ul li::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 10px;
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: var(--dim);
+        }
+
+        strong { color: var(--cream); font-weight: 500; }
+
+        footer {
+            padding: 48px 0;
+            border-top: 1px solid var(--stroke);
+            text-align: center;
+            font-size: 12px; color: var(--dim); opacity: 0.5;
+        }
+    </style>
+
+    <!-- ZzzSweet first-party analytics (replaced GA4/Baidu since 2026-07) -->
+    <script>
+    (function() {
+      var API = 'https://api.zzzsweet.com/api/v1/track/web';
+      function getId(key, useSession) {
+        try {
+          var store = useSession ? sessionStorage : localStorage;
+          var v = store.getItem(key);
+          if (!v) {
+            v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+              : String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+            store.setItem(key, v);
+          }
+          return v;
+        } catch (e) { return null; }
+      }
+      window.zzTrack = function(name, props) {
+        try {
+          var body = JSON.stringify({
+            event_name: name,
+            page: location.pathname,
+            visitor_id: getId('zz_vid', false),
+            session_id: getId('zz_sid', true),
+            referrer: document.referrer || null,
+            props: props || {}
+          });
+          if (navigator.sendBeacon) { navigator.sendBeacon(API, body); }
+          else { fetch(API, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function(){}); }
+        } catch (e) {}
+      };
+      zzTrack('page_view');
+    })();
+    </script>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="index-en.html" class="logo">Zzz<em>Sweet</em></a>
+            <a href="index-en.html" class="back">&larr; Back to Home</a>
+        </nav>
+    </header>
+
+    <main class="wrap">
+        <h1>Terms of Service</h1>
+        <p class="meta">Last updated: January 2024</p>
+
+        <p>Welcome to ZzzSweet! Please read these Terms of Service carefully before using our services. By registering an account or using our services, you agree to be bound by these terms.</p>
+
+        <h2>1. Service Description</h2>
+        <p>ZzzSweet is a scheduled screen lock application designed to help users develop healthy sleep habits. We provide the following services:</p>
+        <ul>
+            <li>Scheduled device screen locking</li>
+            <li>Daily random unlock password generation</li>
+            <li>Sending unlock passwords to your designated trusted email</li>
+            <li>Cloud synchronization of settings</li>
+        </ul>
+
+        <h2>2. Account Registration</h2>
+        <p>Using our services requires account registration. When registering, you need to:</p>
+        <ul>
+            <li>Provide a valid email address</li>
+            <li>Set a secure password</li>
+            <li>Provide a trusted email (the email that will receive unlock passwords)</li>
+        </ul>
+        <p>You are responsible for:</p>
+        <ul>
+            <li>Ensuring the accuracy and authenticity of your account information</li>
+            <li>Protecting your account security and not sharing login credentials with others</li>
+            <li>All activities that occur under your account</li>
+        </ul>
+
+        <h2>3. Usage Rules</h2>
+        <p>When using our services, you agree to:</p>
+        <ul>
+            <li>Not use the service for any illegal purposes</li>
+            <li>Not attempt to hack, bypass, or interfere with the normal operation of the service</li>
+            <li>Not reverse engineer or decompile the service</li>
+            <li>Not use the service to harass or harm others</li>
+            <li>Not abuse service resources (such as frequently requesting password resends)</li>
+        </ul>
+
+        <h2>4. Trusted Email</h2>
+        <p>Regarding the trusted email, you understand and agree that:</p>
+        <ul>
+            <li>The trusted email must be a real and valid email address</li>
+            <li>You should obtain consent from the trusted email owner</li>
+            <li>Daily unlock passwords will be automatically sent to the trusted email</li>
+            <li>Changing the trusted email requires verification</li>
+        </ul>
+
+        <h2>5. Disclaimer</h2>
+        <p>Our services are provided "as is" without any express or implied warranties. We are not responsible for:</p>
+        <ul>
+            <li>Service interruptions or delays due to network issues</li>
+            <li>Password emails not being delivered due to email provider issues</li>
+            <li>Inability to unlock due to user's own reasons (such as forgetting the trusted email)</li>
+            <li>Any direct or indirect losses caused by use or inability to use the service</li>
+        </ul>
+
+        <h2>6. Service Changes and Termination</h2>
+        <p>We reserve the right to:</p>
+        <ul>
+            <li>Modify, suspend, or terminate the service (or any part thereof) at any time</li>
+            <li>Restrict or terminate service for users who violate these terms</li>
+            <li>Cooperate with relevant authorities in case of legal disputes</li>
+        </ul>
+        <p>You may stop using the service and delete your account at any time.</p>
+
+        <h2>7. Intellectual Property</h2>
+        <p>ZzzSweet's software, website, trademarks, logos, and all content are intellectual property of us or relevant rights holders. Without permission, you may not:</p>
+        <ul>
+            <li>Copy, modify, or distribute our software</li>
+            <li>Use our trademarks or logos</li>
+            <li>Imply any association with us in any way</li>
+        </ul>
+
+        <h2>8. Agreement Modifications</h2>
+        <p>We may modify these terms from time to time. Modified terms will be posted on the website. Continued use of the service indicates your acceptance of the modified terms.</p>
+
+        <h2>9. Governing Law</h2>
+        <p>These terms are governed by applicable laws. Any disputes arising from these terms should be resolved through friendly negotiation; if negotiation fails, either party may file a lawsuit with a court of competent jurisdiction.</p>
+
+        <h2>10. Contact Information</h2>
+        <p>If you have any questions about these terms, please contact us:</p>
+        <ul>
+            <li>Email: drl330330@gmail.com</li>
+        </ul>
+    </main>
+
+    <footer>
+        <div class="wrap">&copy; 2024 ZzzSweet</div>
+    </footer>
+</body>
+</html>

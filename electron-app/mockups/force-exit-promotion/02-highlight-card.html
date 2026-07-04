@@ -1,0 +1,123 @@
+<!doctype html>
+<!-- 方案 2 — 高亮卡片（强调派） / 引导强度 ★★★ 侵入性 中 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>方案2 · 高亮卡片 — 强制限制退出推荐引导</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen py-10">
+
+<div class="max-w-xl mx-auto px-4">
+  <p class="text-xs text-slate-400 mb-3">方案 2 / 5 · 高亮卡片派 · 引导强度 ★★★ · 侵入性 中</p>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+    <h2 class="text-base font-semibold text-slate-800 mb-1">通用设置</h2>
+
+    <div class="flex items-center justify-between">
+      <div>
+        <label class="text-sm text-gray-700">启用锁定</label>
+        <p class="text-xs text-gray-400 mt-0.5">在指定时间自动锁屏</p>
+      </div>
+      <div class="relative inline-flex h-6 w-11 items-center rounded-full bg-blue-500">
+        <span class="inline-block h-4 w-4 transform rounded-full bg-white translate-x-6"></span>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <div>
+        <label class="text-sm text-gray-700">开机自启动</label>
+        <p class="text-xs text-gray-400 mt-0.5">系统启动时自动运行 ZzzSweet</p>
+      </div>
+      <div class="relative inline-flex h-6 w-11 items-center rounded-full bg-blue-500">
+        <span class="inline-block h-4 w-4 transform rounded-full bg-white translate-x-6"></span>
+      </div>
+    </div>
+
+    <!-- ▼▼▼ 方案 2 重点：把这一行单独抽成高亮卡片 ▼▼▼ -->
+    <div class="relative bg-gradient-to-br from-amber-50 via-white to-rose-50 border-2 border-amber-200 rounded-xl p-4 shadow-sm">
+      <!-- 右上角 Toggle -->
+      <div class="absolute top-4 right-4">
+        <button id="toggle"
+          class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors bg-gray-200 flex-shrink-0">
+          <span id="dot" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span>
+        </button>
+      </div>
+
+      <div class="flex items-start gap-3">
+        <!-- 盾牌图标 -->
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-200 to-rose-200 flex items-center justify-center text-2xl shrink-0 shadow-sm">
+          🛡️
+        </div>
+
+        <div class="flex-1 pr-14">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="font-semibold text-slate-900">强制限制退出</h3>
+            <span class="text-[10px] px-1.5 py-0.5 text-amber-700 bg-amber-100 rounded font-medium">核心保护</span>
+            <span class="text-[10px] px-1.5 py-0.5 text-rose-700 bg-rose-100 rounded font-medium">强烈推荐开启</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            这是 ZzzSweet 自律守护的<b class="text-amber-700">「灵魂保险栓」</b>。开启后，必须输入信任邮箱发来的密码才能关闭软件。
+          </p>
+
+          <!-- 开启 vs 关闭对比 -->
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-2.5">
+              <p class="text-[11px] font-semibold text-emerald-700 mb-1.5 flex items-center gap-1">
+                <span>✅</span><span>开启后</span>
+              </p>
+              <ul class="text-[11px] text-slate-600 space-y-1 leading-snug">
+                <li>· 退出需信任人配合</li>
+                <li>· 锁屏成为硬性约束</li>
+                <li>· 自律目标可达成</li>
+              </ul>
+            </div>
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-2.5">
+              <p class="text-[11px] font-semibold text-rose-700 mb-1.5 flex items-center gap-1">
+                <span>⚠</span><span>关闭后</span>
+              </p>
+              <ul class="text-[11px] text-slate-600 space-y-1 leading-snug">
+                <li>· Cmd+Q 一键即退出</li>
+                <li>· 锁屏可被强制结束</li>
+                <li>· 守护功能形同虚设</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ▲▲▲ 方案 2 重点 ▲▲▲ -->
+
+    <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+      <div>
+        <label class="text-sm text-gray-700">测试锁定</label>
+        <p class="text-xs text-gray-400 mt-0.5">立即触发锁屏以测试功能</p>
+      </div>
+      <button class="px-4 py-1.5 text-sm bg-blue-500 text-white rounded-lg">立即锁定</button>
+    </div>
+  </div>
+
+  <div class="mt-4 text-xs text-slate-400 space-y-1">
+    <p><b>设计要点</b>：把这个开关从普通行升级为带盾牌图标 + 双栏对比的卡片，视觉权重明显高于其他设置。</p>
+    <p><b>优点</b>：一眼可知"重要"，开启 vs 关闭后果对比清楚，不打断流程。</p>
+    <p><b>缺点</b>：占垂直空间较多，设置页变长。</p>
+  </div>
+</div>
+
+<script>
+  const t = document.getElementById('toggle');
+  const d = document.getElementById('dot');
+  let on = false;
+  t.addEventListener('click', () => {
+    on = !on;
+    t.classList.toggle('bg-blue-500', on);
+    t.classList.toggle('bg-gray-200', !on);
+    d.classList.toggle('translate-x-6', on);
+    d.classList.toggle('translate-x-1', !on);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- canRetrieveWindowContent 是声明期能力（运行时 setServiceInfo 加不了），
+     是 getWindows()/rootInActiveWindow 生效的硬前提；eventTypes/flags 的实际生效值
+     以 LockAccessibilityService.onServiceConnected 的运行时设置为准，此处保持一致 -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowsChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/accessibility_service_description"
+    android:notificationTimeout="100" />

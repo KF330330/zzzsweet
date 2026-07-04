@@ -1,0 +1,16 @@
+<!-- 极小铅笔（Hero 时间末尾的可编辑暗示，使用处再降透明度）。移植自 mockup -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,20h4l10.5,-10.5a2.1,2.1 0 0 0 -3,-3L5,17v3z"
+        android:strokeColor="#F5C451"
+        android:strokeWidth="1.7"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M13.5,6.5l3,3"
+        android:strokeColor="#F5C451"
+        android:strokeWidth="1.7" />
+</vector>

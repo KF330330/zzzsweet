@@ -1,0 +1,18 @@
+<!-- 退出登录（红色）。移植自 mockup -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M14,4h-7a2,2 0 0 0 -2,2v12a2,2 0 0 0 2,2h7"
+        android:strokeColor="#FCA5A5"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M17,8l4,4 -4,4M10,12h11"
+        android:strokeColor="#FCA5A5"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

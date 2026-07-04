@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户协议 — ZzzSweet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #080b14;
+            --surface: #0c1022;
+            --stroke: rgba(165, 180, 220, 0.08);
+            --stroke-hover: rgba(165, 180, 220, 0.18);
+            --cream: #e8e4dc;
+            --silver: #9ba4b8;
+            --dim: #5a6380;
+            --gold: #c8a96e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--ink);
+            color: var(--silver);
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+        }
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 9999; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        ::selection { background: rgba(200,169,110,0.12); color: var(--cream); }
+
+        .wrap { max-width: 720px; margin: 0 auto; padding: 0 40px; }
+
+        header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(8, 11, 20, 0.88);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--stroke);
+        }
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            height: 72px; max-width: 720px; margin: 0 auto; padding: 0 40px;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px; font-weight: 600;
+            color: var(--cream); text-decoration: none;
+        }
+        .logo em { font-style: italic; color: var(--gold); font-weight: 400; }
+        .back {
+            color: var(--dim); text-decoration: none;
+            font-size: 13px; transition: color 0.2s;
+        }
+        .back:hover { color: var(--cream); }
+
+        main { padding: 120px 0 80px; }
+
+        h1 {
+            font-family: 'PingFang SC', sans-serif;
+            font-size: 34px; font-weight: 600;
+            color: var(--cream); margin-bottom: 8px;
+        }
+        .meta {
+            font-size: 12px; color: var(--dim);
+            letter-spacing: 0.5px; margin-bottom: 48px;
+        }
+        h2 {
+            font-size: 16px; font-weight: 600;
+            color: var(--gold); margin: 40px 0 14px;
+        }
+        p { margin-bottom: 14px; font-size: 14px; line-height: 1.85; }
+        ul {
+            margin: 12px 0 16px; padding-left: 20px; list-style: none;
+        }
+        ul li {
+            font-size: 14px; line-height: 1.85; margin-bottom: 6px;
+            position: relative; padding-left: 16px;
+        }
+        ul li::before {
+            content: ''; position: absolute; left: 0; top: 10px;
+            width: 4px; height: 4px; border-radius: 50%; background: var(--dim);
+        }
+        strong { color: var(--cream); font-weight: 500; }
+
+        footer {
+            padding: 48px 0; border-top: 1px solid var(--stroke);
+            text-align: center; font-size: 12px; color: var(--dim); opacity: 0.5;
+        }
+    </style>
+
+    <!-- ZzzSweet 自建统计（第一方，2026-07 起替代 GA4/百度统计） -->
+    <script>
+    (function() {
+      var API = 'https://api.zzzsweet.com/api/v1/track/web';
+      function getId(key, useSession) {
+        try {
+          var store = useSession ? sessionStorage : localStorage;
+          var v = store.getItem(key);
+          if (!v) {
+            v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+              : String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+            store.setItem(key, v);
+          }
+          return v;
+        } catch (e) { return null; }
+      }
+      window.zzTrack = function(name, props) {
+        try {
+          var body = JSON.stringify({
+            event_name: name,
+            page: location.pathname,
+            visitor_id: getId('zz_vid', false),
+            session_id: getId('zz_sid', true),
+            referrer: document.referrer || null,
+            props: props || {}
+          });
+          if (navigator.sendBeacon) { navigator.sendBeacon(API, body); }
+          else { fetch(API, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function(){}); }
+        } catch (e) {}
+      };
+      zzTrack('page_view');
+    })();
+    </script>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="index.html" class="logo">Zzz<em>Sweet</em></a>
+            <a href="index.html" class="back">&larr; 返回首页</a>
+        </nav>
+    </header>
+
+    <main class="wrap">
+        <h1>用户协议</h1>
+        <p class="meta">最后更新：2024 年 1 月</p>
+
+        <p>欢迎使用 ZzzSweet！请在使用我们的服务前仔细阅读本用户协议。注册账号或使用我们的服务即表示您同意受本协议约束。</p>
+
+        <h2>1. 服务说明</h2>
+        <p>ZzzSweet 是一款定时锁屏应用，旨在帮助用户养成健康的睡眠习惯。我们提供以下服务：</p>
+        <ul>
+            <li>定时设备锁屏</li>
+            <li>每日随机解锁密码生成</li>
+            <li>向您指定的信任邮箱发送解锁密码</li>
+            <li>设置云端同步</li>
+        </ul>
+
+        <h2>2. 账号注册</h2>
+        <p>使用我们的服务需要注册账号。注册时，您需要：</p>
+        <ul>
+            <li>提供有效的邮箱地址</li>
+            <li>设置安全的密码</li>
+            <li>提供信任邮箱（接收解锁密码的邮箱）</li>
+        </ul>
+        <p>您有责任：</p>
+        <ul>
+            <li>确保账号信息的准确性和真实性</li>
+            <li>保护账号安全，不与他人共享登录凭证</li>
+            <li>对账号下发生的所有活动负责</li>
+        </ul>
+
+        <h2>3. 使用规则</h2>
+        <p>使用我们的服务时，您同意：</p>
+        <ul>
+            <li>不将服务用于任何非法目的</li>
+            <li>不尝试破解、绕过或干扰服务的正常运行</li>
+            <li>不对服务进行逆向工程或反编译</li>
+            <li>不使用服务骚扰或伤害他人</li>
+            <li>不滥用服务资源（如频繁请求重发密码）</li>
+        </ul>
+
+        <h2>4. 信任邮箱</h2>
+        <p>关于信任邮箱，您理解并同意：</p>
+        <ul>
+            <li>信任邮箱必须是真实有效的邮箱地址</li>
+            <li>您应取得信任邮箱所有者的同意</li>
+            <li>每日解锁密码将自动发送至信任邮箱</li>
+            <li>更改信任邮箱需要验证</li>
+        </ul>
+
+        <h2>5. 免责声明</h2>
+        <p>我们的服务按"现状"提供，不附带任何明示或暗示的保证。我们不对以下情况负责：</p>
+        <ul>
+            <li>因网络问题导致的服务中断或延迟</li>
+            <li>因邮件服务商问题导致密码邮件未送达</li>
+            <li>因用户自身原因（如忘记信任邮箱）导致无法解锁</li>
+            <li>因使用或无法使用服务造成的任何直接或间接损失</li>
+        </ul>
+
+        <h2>6. 服务变更与终止</h2>
+        <p>我们保留以下权利：</p>
+        <ul>
+            <li>随时修改、暂停或终止服务（或其任何部分）</li>
+            <li>限制或终止违反本协议用户的服务</li>
+            <li>在发生法律纠纷时配合相关部门</li>
+        </ul>
+        <p>您可以随时停止使用服务并删除您的账号。</p>
+
+        <h2>7. 知识产权</h2>
+        <p>ZzzSweet 的软件、网站、商标、标志及所有内容均为我们或相关权利人的知识产权。未经许可，您不得：</p>
+        <ul>
+            <li>复制、修改或分发我们的软件</li>
+            <li>使用我们的商标或标志</li>
+            <li>以任何方式暗示与我们存在关联</li>
+        </ul>
+
+        <h2>8. 协议修改</h2>
+        <p>我们可能会不时修改本协议。修改后的条款将发布在网站上。继续使用服务即表示您接受修改后的条款。</p>
+
+        <h2>9. 适用法律</h2>
+        <p>本协议受适用法律管辖。因本协议引起的任何争议应通过友好协商解决；协商不成的，任何一方均可向有管辖权的法院提起诉讼。</p>
+
+        <h2>10. 联系方式</h2>
+        <p>如对本协议有任何疑问，请联系我们：</p>
+        <ul>
+            <li>邮箱：drl330330@gmail.com</li>
+        </ul>
+    </main>
+
+    <footer>
+        <div class="wrap">&copy; 2024 ZzzSweet</div>
+    </footer>
+</body>
+</html>

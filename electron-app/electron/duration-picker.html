@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设置锁屏时长</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(180deg, #0c0a1d 0%, #1a1145 100%);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    -webkit-app-region: drag;
+    user-select: none;
+  }
+  .card {
+    -webkit-app-region: no-drag;
+    padding: 32px 28px;
+    width: 100%;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .header .emoji { font-size: 28px; }
+  .header h2 { font-size: 20px; font-weight: 600; }
+  .desc { font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 24px; }
+  .time-display {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .time-display .value {
+    font-size: 56px;
+    font-weight: 200;
+    background: linear-gradient(135deg, #a78bfa, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .time-display .unit {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 4px;
+  }
+  .slider-container {
+    margin-bottom: 20px;
+    padding: 0 4px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg, #6366f1, #a78bfa);
+    border-radius: 3px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    background: #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .pills button {
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pills button:hover {
+    background: rgba(139,92,246,0.15);
+    border-color: rgba(139,92,246,0.3);
+  }
+  .pills button.selected {
+    background: rgba(139,92,246,0.25);
+    border-color: #8b5cf6;
+    color: #c4b5fd;
+  }
+  .custom-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+  }
+  .custom-inline label { font-size: 13px; color: rgba(255,255,255,0.4); white-space: nowrap; }
+  .custom-inline input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 6px 0;
+    font-size: 16px;
+    text-align: center;
+    outline: none;
+  }
+  .custom-inline input:focus { border-bottom-color: #8b5cf6; }
+  .custom-inline input::placeholder { color: rgba(255,255,255,0.2); }
+  .custom-inline span { font-size: 13px; color: rgba(255,255,255,0.4); }
+  .actions { display: flex; gap: 10px; }
+  .btn-cancel {
+    flex: 1;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .btn-cancel:hover { background: rgba(255,255,255,0.05); }
+  .btn-start {
+    flex: 2;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+    transition: all 0.2s;
+  }
+  .btn-start:hover { transform: translateY(-1px); box-shadow: 0 6px 25px rgba(124,58,237,0.45); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <span class="emoji">🌙</span>
+    <h2>设置锁屏时长</h2>
+  </div>
+  <p class="desc">到期自动解锁，也可输入密码提前解锁</p>
+
+  <div class="time-display">
+    <div class="value" id="displayVal">30</div>
+    <div class="unit">分钟</div>
+  </div>
+
+  <div class="slider-container">
+    <input type="range" min="5" max="180" value="30" step="5" id="slider"
+      oninput="onSlider(this.value)">
+    <div class="slider-labels">
+      <span>5分</span><span>60分</span><span>120分</span><span>180分</span>
+    </div>
+  </div>
+
+  <div class="pills">
+    <button onclick="pick(this,5)">5分</button>
+    <button onclick="pick(this,10)">10分</button>
+    <button onclick="pick(this,15)">15分</button>
+    <button onclick="pick(this,30)" class="selected">30分</button>
+    <button onclick="pick(this,60)">1时</button>
+    <button onclick="pick(this,120)">2时</button>
+  </div>
+
+  <div class="custom-inline">
+    <label>自定义</label>
+    <input type="number" min="1" max="480" placeholder="输入分钟" id="custom">
+    <span>分钟</span>
+  </div>
+
+  <div class="actions">
+    <button class="btn-cancel" id="cancelBtn">取消</button>
+    <button class="btn-start" id="startBtn">开始锁屏</button>
+  </div>
+</div>
+<script>
+  let selectedMinutes = 30;
+
+  function onSlider(val) {
+    selectedMinutes = parseInt(val);
+    document.getElementById('displayVal').textContent = val;
+    document.querySelectorAll('.pills button').forEach(b => b.classList.remove('selected'));
+    document.getElementById('custom').value = '';
+  }
+
+  function pick(el, min) {
+    selectedMinutes = min;
+    document.querySelectorAll('.pills button').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('slider').value = min;
+    document.getElementById('displayVal').textContent = min;
+    document.getElementById('custom').value = '';
+  }
+
+  document.getElementById('custom').addEventListener('input', function() {
+    if (this.value) {
+      const val = parseInt(this.value);
+      if (val > 0 && val <= 480) {
+        selectedMinutes = val;
+        document.querySelectorAll('.pills button').forEach(b => b.classList.remove('selected'));
+        document.getElementById('displayVal').textContent = val;
+        document.getElementById('slider').value = Math.min(val, 180);
+      }
+    }
+  });
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    if (window.electronAPI && window.electronAPI.durationPicker) {
+      window.electronAPI.durationPicker.confirm(selectedMinutes);
+    }
+  });
+
+  document.getElementById('cancelBtn').addEventListener('click', () => {
+    if (window.electronAPI && window.electronAPI.durationPicker) {
+      window.electronAPI.durationPicker.cancel();
+    }
+  });
+
+  // ESC 关闭
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (window.electronAPI && window.electronAPI.durationPicker) {
+        window.electronAPI.durationPicker.cancel();
+      }
+    }
+    if (e.key === 'Enter') {
+      if (window.electronAPI && window.electronAPI.durationPicker) {
+        window.electronAPI.durationPicker.confirm(selectedMinutes);
+      }
+    }
+  });
+</script>
+</body>
+</html>

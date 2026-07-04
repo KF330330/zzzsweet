@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- 方案 5 — 情景叙事（共情派） / 引导强度 ★★★ 侵入性 中 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>方案5 · 情景叙事 — 强制限制退出推荐引导</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 0.85; }
+  }
+  .twinkle-1 { animation: twinkle 2.4s ease-in-out infinite; }
+  .twinkle-2 { animation: twinkle 3.1s ease-in-out infinite 0.6s; }
+  .twinkle-3 { animation: twinkle 2.8s ease-in-out infinite 1.2s; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  .float { animation: float 4s ease-in-out infinite; }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen py-10">
+
+<div class="max-w-xl mx-auto px-4">
+  <p class="text-xs text-slate-400 mb-3">方案 5 / 5 · 情景叙事派 · 引导强度 ★★★ · 侵入性 中</p>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+    <h2 class="text-base font-semibold text-slate-800">通用设置</h2>
+
+    <div class="flex items-center justify-between">
+      <div>
+        <label class="text-sm text-gray-700">启用锁定</label>
+        <p class="text-xs text-gray-400 mt-0.5">在指定时间自动锁屏</p>
+      </div>
+      <div class="h-6 w-11 rounded-full bg-blue-500 flex items-center"><span class="h-4 w-4 rounded-full bg-white translate-x-6"></span></div>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <div>
+        <label class="text-sm text-gray-700">开机自启动</label>
+        <p class="text-xs text-gray-400 mt-0.5">系统启动时自动运行 ZzzSweet</p>
+      </div>
+      <div class="h-6 w-11 rounded-full bg-blue-500 flex items-center"><span class="h-4 w-4 rounded-full bg-white translate-x-6"></span></div>
+    </div>
+
+    <!-- ▼▼▼ 方案 5 重点：深紫月夜场景卡片 ▼▼▼ -->
+    <div class="relative bg-gradient-to-br from-indigo-900 via-purple-900 to-rose-800 rounded-2xl p-5 overflow-hidden text-white shadow-lg">
+      <!-- 装饰星星 -->
+      <div class="absolute top-3 right-24 text-xs twinkle-1">✨</div>
+      <div class="absolute bottom-4 left-1/3 text-[10px] twinkle-2">⭐</div>
+      <div class="absolute top-10 left-16 text-[10px] twinkle-3">·</div>
+      <div class="absolute top-6 right-40 text-[10px] twinkle-2">·</div>
+
+      <!-- 右上角 Toggle -->
+      <div class="absolute top-5 right-5 z-10">
+        <button id="toggle"
+          class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors bg-white/25 backdrop-blur ring-1 ring-white/40 flex-shrink-0">
+          <span id="dot" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1 shadow"></span>
+        </button>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <!-- 月亮 + 时钟 -->
+        <div class="relative shrink-0 mt-1 float">
+          <div class="text-4xl drop-shadow-lg">🌙</div>
+          <div class="absolute -bottom-1 -right-2 w-7 h-7 bg-white/95 rounded-full flex items-center justify-center text-sm shadow-md">⏰</div>
+        </div>
+
+        <div class="flex-1 pr-12">
+          <h3 class="font-bold text-base">强制限制退出</h3>
+          <p class="text-xs text-white/65 mt-0.5 leading-relaxed">
+            必须输入信任邮箱发来的密码才能关闭软件
+          </p>
+
+          <!-- 对话气泡（场景叙事） -->
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 mt-3 border border-white/20 shadow-inner">
+            <p class="text-xs leading-relaxed text-white/85">
+              <span class="text-white/60 italic">"凌晨 1:23，你又想偷偷退出软件玩两小时手机..."</span>
+            </p>
+            <div class="border-t border-white/15 my-2"></div>
+            <p class="text-xs leading-relaxed flex items-start gap-1.5">
+              <span class="text-amber-300 shrink-0">💪</span>
+              <span class="text-amber-100 font-medium">开启后，TA 替你守住承诺 —— 关闭软件需要信任人发来的密码</span>
+            </p>
+          </div>
+
+          <p class="text-[11px] text-white/55 mt-2.5 italic">
+            "意志力会输给困意，但承诺不会"
+          </p>
+        </div>
+      </div>
+    </div>
+    <!-- ▲▲▲ 方案 5 重点 ▲▲▲ -->
+
+    <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+      <div>
+        <label class="text-sm text-gray-700">测试锁定</label>
+        <p class="text-xs text-gray-400 mt-0.5">立即触发锁屏以测试功能</p>
+      </div>
+      <button class="px-4 py-1.5 text-sm bg-blue-500 text-white rounded-lg">立即锁定</button>
+    </div>
+  </div>
+
+  <div class="mt-4 text-xs text-slate-400 space-y-1">
+    <p><b>设计要点</b>：用月夜场景插画 + 凌晨 1 点对话气泡，用代入感而非说教打动用户。</p>
+    <p><b>优点</b>：情感共鸣强，与产品"睡了么 / 自律守护"的调性最贴合。</p>
+    <p><b>缺点</b>：与设置页其他朴素行视觉割裂明显；对一些极简党用户可能"过度设计"。</p>
+  </div>
+</div>
+
+<script>
+  const t = document.getElementById('toggle');
+  const d = document.getElementById('dot');
+  let on = false;
+  t.addEventListener('click', () => {
+    on = !on;
+    if (on) {
+      t.classList.remove('bg-white/25');
+      t.classList.add('bg-emerald-400');
+    } else {
+      t.classList.remove('bg-emerald-400');
+      t.classList.add('bg-white/25');
+    }
+    d.classList.toggle('translate-x-6', on);
+    d.classList.toggle('translate-x-1', !on);
+  });
+</script>
+</body>
+</html>
